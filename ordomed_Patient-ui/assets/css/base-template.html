@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="OrDoMed - Application Mobile de Santé pour Patients">
+    <meta name="author" content="OrDoMed Team">
+    <title>OrDoMed - [PAGE_TITLE]</title>
+    
+    <!-- CSS Global -->
+    <link rel="stylesheet" href="../../assets/css/global.css">
+    
+    <!-- CSS Spécifique à la page -->
+    <link rel="stylesheet" href="[PAGE_CSS]">
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="../../assets/images/favicon.ico">
+    
+    <!-- Meta tags pour PWA (optionnel) -->
+    <meta name="theme-color" content="#007BFF">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+</head>
+<body>
+    <!-- Header Navigation (optionnel selon la page) -->
+    <header class="navbar" id="main-header">
+        <div class="container">
+            <nav class="d-flex justify-between align-center">
+                <div class="navbar-brand">
+                    <i class="fas fa-heartbeat"></i>
+                    OrDoMed
+                </div>
+                <div class="nav-actions">
+                    <!-- Actions de navigation spécifiques -->
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Contenu principal -->
+    <main class="main-content" id="main-content">
+        <div class="container">
+            <!-- Le contenu spécifique de chaque page sera inséré ici -->
+            [PAGE_CONTENT]
+        </div>
+    </main>
+
+    <!-- Footer (optionnel) -->
+    <footer class="footer" id="main-footer">
+        <div class="container">
+            <div class="text-center p-md">
+                <p class="text-muted">&copy; 2024 OrDoMed. Tous droits réservés.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts JavaScript (si nécessaire) -->
+    <script>
+        // Scripts communs à toutes les pages
+        
+        // Gestion des formulaires
+        function handleFormSubmit(event) {
+            event.preventDefault();
+            // Logique de soumission de formulaire
+        }
+        
+        // Gestion des notifications
+        function showNotification(message, type = 'info') {
+            // Logique d'affichage des notifications
+            console.log(`${type}: ${message}`);
+        }
+        
+        // Validation des champs de formulaire
+        function validateField(field) {
+            // Logique de validation
+            return true;
+        }
+    </script>
+    
+    <!-- Script spécifique à la page -->
+    <script src="[PAGE_JS]"></script>
+</body>
+</html>
+

@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recommandations IA - OrdoMed</title>
+    <link rel="stylesheet" href="../css/variables.css">
+    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <link rel="stylesheet" href="../css/layout.css">
+    <style>
+        /* Styles spécifiques aux recommandations */
+        .recommendations-header {
+            background: linear-gradient(135deg, var(--mint-green), #16a085);
+            color: var(--pure-white);
+            border-radius: var(--border-radius);
+            padding: var(--spacing-xl);
+            margin-bottom: var(--spacing-xl);
+            text-align: center;
+        }
+        
+        .recommendations-title {
+            font-size: var(--font-size-h1);
+            margin-bottom: var(--spacing-sm);
+        }
+        
+        .recommendations-subtitle {
+            font-size: var(--font-size-large);
+            opacity: 0.9;
+            margin-bottom: var(--spacing-lg);
+        }
+        
+        .ai-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: var(--spacing-lg);
+            margin-top: var(--spacing-lg);
+        }
+        
+        .ai-stat {
+            text-align: center;
+        }
+        
+        .ai-stat-value {
+            font-size: var(--font-size-h2);
+            font-weight: 700;
+            margin-bottom: var(--spacing-xs);
+        }
+        
+        .ai-stat-label {
+            font-size: var(--font-size-small);
+            opacity: 0.8;
+        }
+        
+        .filters-section {
+            background: var(--pure-white);
+            border-radius: var(--border-radius);
+            padding: var(--spacing-lg);
+            box-shadow: var(--shadow-small);
+            margin-bottom: var(--spacing-xl);
+        }
+        
+        .filters-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: var(--spacing-md);
+            margin-bottom: var(--spacing-md);
+        }
+        
+        .filter-tags {
+            display: flex;
+            gap: var(--spacing-sm);
+            flex-wrap: wrap;
+        }
+        
+        .filter-tag {
+            padding: var(--spacing-xs) var(--spacing-sm);
+            background: var(--light-gray);
+            border: 1px solid var(--border-gray);
+            border-radius: var(--border-radius-small);
+            font-size: var(--font-size-small);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+        
+        .filter-tag.active {
+            background: var(--mint-green);
+            color: var(--pure-white);
+            border-color: var(--mint-green);
+        }
+        
+        .recommendations-grid {
+            display: grid;
+            gap: var(--spacing-lg);
+        }
+        
+        .recommendation-card {
+            background: var(--pure-white);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-small);
+            overflow: hidden;
+            transition: all var(--transition-fast);
+            border-left: 4px solid var(--mint-green);
+        }
+        
+        .recommendation-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-medium);
+        }
+        
+        .recommendation-card.high-priority {
+            border-left-color: var(--soft-red);
+        }
+        
+        .recommendation-card.medium-priority {
+            border-left-color: var(--warning);
+        }
+        
+        .recommendation-header {
+            padding: var(--spacing-lg);
+            border-bottom: 1px solid var(--border-gray);
+        }
+        
+        .recommendation-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: var(--spacing-md);
+        }
+        
+        .recommendation-type {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+        }
+        
+        .type-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            background: rgba(26, 188, 156, 0.1);
+            color: var(--mint-green);
+        }
+        
+        .type-info {
+            flex: 1;
+        }
+        
+        .type-title {
+            font-weight: 600;
+            color: var(--dark-gray);
+            margin-bottom: var(--spacing-xs);
+        }
+        
+        .type-category {
+            font-size: var(--font-size-small);
+            color: var(--text-gray);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .priority-badge {
+            padding: var(--spacing-xs) var(--spacing-sm);
+            border-radius: var(--border-radius-small);
+            font-size: var(--font-size-small);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .priority-high {
+            background: rgba(231, 76, 60, 0.1);
+            color: var(--soft-red);
+        }
+        
+        .priority-medium {
+            background: rgba(243, 156, 18, 0.1);
+            color: var(--warning);
+        }
+        
+        .priority-low {
+            background: rgba(26, 188, 156, 0.1);
+            color: var(--mint-green);
+        }
+        
+        .recommendation-title {
+            font-size: var(--font-size-h4);
+            font-weight: 600;
+            color: var(--dark-gray);
+            margin-bottom: var(--spacing-sm);
+        }
+        
+        .recommendation-description {
+            color: var(--text-gray);
+            line-height: 1.6;
+            margin-bottom: var(--spacing-md);
+        }
+        
+        .patient-info-compact {
+            background: var(--light-gray);
+            border-radius: var(--border-radius-small);
+            padding: var(--spacing-sm);
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+        }
+        
+        .patient-avatar-small {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--primary-blue);
+            color: var(--pure-white);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: var(--font-size-small);
+            font-weight: 600;
+        }
+        
+        .recommendation-body {
+            padding: var(--spacing-lg);
+        }
+        
+        .evidence-section {
+            margin-bottom: var(--spacing-lg);
+        }
+        
+        .evidence-title {
+            font-weight: 600;
+            color: var(--dark-gray);
+            margin-bottom: var(--spacing-sm);
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-xs);
+        }
+        
+        .evidence-list {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .evidence-item {
+            padding: var(--spacing-xs) 0;
+            border-bottom: 1px solid var(--border-gray);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .evidence-item:last-child {
+            border-bottom: none;
+        }
+        
+        .evidence-text {
+            font-size: var(--font-size-small);
+            color: var(--text-gray);
+        }
+        
+        .evidence-score {
+            font-size: var(--font-size-small);
+            font-weight: 600;
+            color: var(--mint-green);
+        }
+        
+        .confidence-section {
+            background: var(--light-gray);
+            border-radius: var(--border-radius-small);
+            padding: var(--spacing-md);
+            margin-bottom: var(--spacing-lg);
+        }
+        
+        .confidence-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-sm);
+        }
+        
+        .confidence-label {
+            font-weight: 600;
+            color: var(--dark-gray);
+        }
+        
+        .confidence-value {
+            font-size: var(--font-size-large);
+            font-weight: 700;
+            color: var(--mint-green);
+        }
+        
+        .confidence-bar-large {
+            width: 100%;
+            height: 8px;
+            background: var(--border-gray);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: var(--spacing-xs);
+        }
+        
+        .confidence-fill-large {
+            height: 100%;
+            background: linear-gradient(90deg, var(--mint-green), #16a085);
+            transition: width var(--transition-medium);
+        }
+        
+        .confidence-description {
+            font-size: var(--font-size-small);
+            color: var(--text-gray);
+        }
+        
+        .recommendation-actions {
+            padding: var(--spacing-lg);
+            border-top: 1px solid var(--border-gray);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: var(--spacing-md);
+        }
+        
+        .actions-left {
+            display: flex;
+            gap: var(--spacing-sm);
+        }
+        
+        .actions-right {
+            display: flex;
+            gap: var(--spacing-sm);
+        }
+        
+        .comparison-section {
+            background: var(--pure-white);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-small);
+            margin-bottom: var(--spacing-xl);
+        }
+        
+        .comparison-header {
+            background: var(--light-gray);
+            padding: var(--spacing-lg);
+            border-radius: var(--border-radius) var(--border-radius) 0 0;
+        }
+        
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: var(--spacing-lg);
+            padding: var(--spacing-lg);
+        }
+        
+        .treatment-option {
+            border: 2px solid var(--border-gray);
+            border-radius: var(--border-radius);
+            padding: var(--spacing-md);
+            transition: all var(--transition-fast);
+            cursor: pointer;
+        }
+        
+        .treatment-option:hover {
+            border-color: var(--mint-green);
+        }
+        
+        .treatment-option.recommended {
+            border-color: var(--mint-green);
+            background: rgba(26, 188, 156, 0.05);
+        }
+        
+        .treatment-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-sm);
+        }
+        
+        .treatment-name {
+            font-weight: 600;
+            color: var(--dark-gray);
+        }
+        
+        .recommended-badge {
+            background: var(--mint-green);
+            color: var(--pure-white);
+            padding: var(--spacing-xs) var(--spacing-sm);
+            border-radius: var(--border-radius-small);
+            font-size: 10px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        
+        .treatment-details {
+            font-size: var(--font-size-small);
+            color: var(--text-gray);
+            margin-bottom: var(--spacing-sm);
+        }
+        
+        .treatment-pros-cons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--spacing-sm);
+        }
+        
+        .pros, .cons {
+            font-size: var(--font-size-small);
+        }
+        
+        .pros {
+            color: var(--mint-green);
+        }
+        
+        .cons {
+            color: var(--soft-red);
+        }
+        
+        @media (max-width: 768px) {
+            .recommendations-header {
+                padding: var(--spacing-lg);
+            }
+            
+            .ai-stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .filters-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .recommendation-actions {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .actions-left,
+            .actions-right {
+                justify-content: center;
+            }
+            
+            .comparison-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-layout">
+        <!-- Sidebar -->
+        <nav class="sidebar">
+            <div class="sidebar-header">
+                <h2 class="logo">
+                    <div class="logo-icon">🏥</div>
+                    <span class="logo-text">OrdoMed</span>
+                </h2>
+            </div>
+            
+            <div class="sidebar-nav">
+                <div class="nav-section">
+                    <div class="nav-section-title">Principal</div>
+                    <a href="dashboard.html" class="nav-item">
+                        <span class="nav-item-icon">📊</span>
+                        <span class="nav-item-text">Tableau de bord</span>
+                    </a>
+                    <a href="patients.html" class="nav-item">
+                        <span class="nav-item-icon">👥</span>
+                        <span class="nav-item-text">Patients</span>
+                    </a>
+                    <a href="prescriptions.html" class="nav-item">
+                        <span class="nav-item-icon">📝</span>
+                        <span class="nav-item-text">Prescriptions</span>
+                    </a>
+                </div>
+                
+                <div class="nav-section">
+                    <div class="nav-section-title">Outils IA</div>
+                    <a href="recommendations.html" class="nav-item active">
+                        <span class="nav-item-icon">🤖</span>
+                        <span class="nav-item-text">Recommandations</span>
+                    </a>
+                    <a href="interactions.html" class="nav-item">
+                        <span class="nav-item-icon">⚠️</span>
+                        <span class="nav-item-text">Interactions</span>
+                    </a>
+                </div>
+                
+                <div class="nav-section">
+                    <div class="nav-section-title">Historique</div>
+                    <a href="history.html" class="nav-item">
+                        <span class="nav-item-icon">📚</span>
+                        <span class="nav-item-text">Historique médical</span>
+                    </a>
+                    <a href="notifications.html" class="nav-item">
+                        <span class="nav-item-icon">🔔</span>
+                        <span class="nav-item-text">Notifications</span>
+                    </a>
+                </div>
+                
+                <div class="nav-section">
+                    <div class="nav-section-title">Paramètres</div>
+                    <a href="settings.html" class="nav-item">
+                        <span class="nav-item-icon">⚙️</span>
+                        <span class="nav-item-text">Paramètres</span>
+                    </a>
+                    <a href="admin.html" class="nav-item">
+                        <span class="nav-item-icon">🛡️</span>
+                        <span class="nav-item-text">Administration</span>
+                    </a>
+                </div>
+            </div>
+        </nav>
+        
+        <!-- Contenu principal -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="header">
+                <div class="header-left">
+                    <button class="mobile-menu-toggle" onclick="OrdoMed.sidebar.toggle()">☰</button>
+                    <h1 class="header-title">Recommandations IA</h1>
+                </div>
+                
+                <div class="header-right">
+                    <div class="header-search">
+                        <input type="text" placeholder="Rechercher une recommandation...">
+                        <span class="header-search-icon">🔍</span>
+                    </div>
+                    
+                    <div class="header-notifications" onclick="window.location.href='notifications.html'">
+                        <span style="font-size: 20px;">🔔</span>
+                        <span class="notification-badge">3</span>
+                    </div>
+                    
+                    <div class="user-menu">
+                        <div class="user-avatar" onclick="window.location.href='settings.html'">
+                            DM
+                        </div>
+                    </div>
+                </div>
+            </header>
+            
+            <!-- Contenu de la page -->
+            <div class="page-content">
+                <!-- En-tête des recommandations -->
+                <div class="recommendations-header">
+                    <h1 class="recommendations-title">🤖 Intelligence Artificielle Médicale</h1>
+                    <p class="recommendations-subtitle">
+                        Recommandations thérapeutiques personnalisées basées sur l'analyse de données cliniques
+                    </p>
+                    
+                    <div class="ai-stats">
+                        <div class="ai-stat">
+                            <div class="ai-stat-value">127</div>
+                            <div class="ai-stat-label">Recommandations générées</div>
+                        </div>
+                        <div class="ai-stat">
+                            <div class="ai-stat-value">94%</div>
+                            <div class="ai-stat-label">Taux d'acceptation</div>
+                        </div>
+                        <div class="ai-stat">
+                            <div class="ai-stat-value">23</div>
+                            <div class="ai-stat-label">Erreurs évitées</div>
+                        </div>
+                        <div class="ai-stat">
+                            <div class="ai-stat-value">8.7/10</div>
+                            <div class="ai-stat-label">Satisfaction médecins</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Filtres -->
+                <div class="filters-section">
+                    <h3 style="margin-bottom: var(--spacing-md); color: var(--dark-gray);">Filtrer les recommandations</h3>
+                    
+                    <div class="filters-grid">
+                        <div class="form-group">
+                            <label class="form-label">Patient</label>
+                            <select class="form-select">
+                                <option>Tous les patients</option>
+                                <option>Marie Dupont</option>
+                                <option>Pierre Martin</option>
+                                <option>Sophie Bernard</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Type de recommandation</label>
+                            <select class="form-select">
+                                <option>Tous les types</option>
+                                <option>Optimisation posologie</option>
+                                <option>Alternative thérapeutique</option>
+                                <option>Prévention interaction</option>
+                                <option>Suivi patient</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Priorité</label>
+                            <select class="form-select">
+                                <option>Toutes les priorités</option>
+                                <option>Haute</option>
+                                <option>Moyenne</option>
+                                <option>Basse</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Statut</label>
+                            <select class="form-select">
+                                <option>Toutes</option>
+                                <option>Nouvelles</option>
+                                <option>Acceptées</option>
+                                <option>Rejetées</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="filter-tags">
+                        <div class="filter-tag active">Toutes (12)</div>
+                        <div class="filter-tag">Nouvelles (5)</div>
+                        <div class="filter-tag">Haute priorité (3)</div>
+                        <div class="filter-tag">Optimisation (4)</div>
+                        <div class="filter-tag">Interactions (2)</div>
+                        <div class="filter-tag">Suivi (3)</div>
+                    </div>
+                </div>
+                
+                <!-- Comparaison de traitements -->
+                <div class="comparison-section">
+                    <div class="comparison-header">
+                        <h3 style="margin: 0; color: var(--dark-gray);">🎯 Comparaison de traitements - Patient: Marie Dupont</h3>
+                    </div>
+                    
+                    <div class="comparison-grid">
+                        <div class="treatment-option recommended">
+                            <div class="treatment-header">
+                                <div class="treatment-name">Azithromycine 250mg</div>
+                                <div class="recommended-badge">Recommandé IA</div>
+                            </div>
+                            <div class="treatment-details">
+                                1 comprimé/jour pendant 3 jours • Efficacité: 92% • Tolérance: Excellente
+                            </div>
+                            <div class="treatment-pros-cons">
+                                <div class="pros">
+                                    ✓ Pas d'allergie connue<br>
+                                    ✓ Posologie simple<br>
+                                    ✓ Durée courte
+                                </div>
+                                <div class="cons">
+                                    ⚠ Coût légèrement supérieur<br>
+                                    ⚠ Interaction avec antiacides
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="treatment-option">
+                            <div class="treatment-header">
+                                <div class="treatment-name">Amoxicilline 1g</div>
+                            </div>
+                            <div class="treatment-details">
+                                1 comprimé x 3/jour pendant 7 jours • Efficacité: 89% • Tolérance: Bonne
+                            </div>
+                            <div class="treatment-pros-cons">
+                                <div class="pros">
+                                    ✓ Coût réduit<br>
+                                    ✓ Bien documenté
+                                </div>
+                                <div class="cons">
+                                    ✗ Allergie pénicilline<br>
+                                    ⚠ Posologie complexe<br>
+                                    ⚠ Durée prolongée
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="treatment-option">
+                            <div class="treatment-header">
+                                <div class="treatment-name">Cefixime 400mg</div>
+                            </div>
+                            <div class="treatment-details">
+                                1 comprimé/jour pendant 5 jours • Efficacité: 88% • Tolérance: Bonne
+                            </div>
+                            <div class="treatment-pros-cons">
+                                <div class="pros">
+                                    ✓ Posologie simple<br>
+                                    ✓ Pas d'allergie connue
+                                </div>
+                                <div class="cons">
+                                    ⚠ Efficacité moindre<br>
+                                    ⚠ Effets secondaires GI
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Liste des recommandations -->
+                <div class="recommendations-grid">
+                    <!-- Recommandation haute priorité -->
+                    <div class="recommendation-card high-priority">
+                        <div class="recommendation-header">
+                            <div class="recommendation-meta">
+                                <div class="recommendation-type">
+                                    <div class="type-icon" style="background: rgba(231, 76, 60, 0.1); color: var(--soft-red);">⚠️</div>
+                                    <div class="type-info">
+                                        <div class="type-title">Alerte d'interaction critique</div>
+                                        <div class="type-category">Sécurité médicamenteuse</div>
+                                    </div>
+                                </div>
+                                <div class="priority-badge priority-high">Haute</div>
+                            </div>
+                            
+                            <h3 class="recommendation-title">
+                                Interaction Warfarine + Aspirine détectée
+                            </h3>
+                            
+                            <p class="recommendation-description">
+                                Une interaction médicamenteuse majeure a été identifiée entre la Warfarine prescrite et l'Aspirine en automédication. 
+                                Risque hémorragique significativement augmenté.
+                            </p>
+                            
+                            <div class="patient-info-compact">
+                                <div class="patient-avatar-small">PM</div>
+                                <span><strong>Pierre Martin</strong> • 62 ans • Diabète, Anticoagulé</span>
+                            </div>
+                        </div>
+                        
+                        <div class="recommendation-body">
+                            <div class="evidence-section">
+                                <div class="evidence-title">
+                                    📊 Preuves cliniques
+                                </div>
+                                <ul class="evidence-list">
+                                    <li class="evidence-item">
+                                        <span class="evidence-text">Augmentation du risque hémorragique</span>
+                                        <span class="evidence-score">+340%</span>
+                                    </li>
+                                    <li class="evidence-item">
+                                        <span class="evidence-text">Études cliniques concordantes</span>
+                                        <span class="evidence-score">15/15</span>
+                                    </li>
+                                    <li class="evidence-item">
+                                        <span class="evidence-text">Niveau de preuve</span>
+                                        <span class="evidence-score">Grade A</span>
+                                    </li>
+                                </ul>
+                            </div>
+                            
+                            <div class="confidence-section">
+                                <div class="confidence-header">
+                                    <span class="confidence-label">Fiabilité de la recommandation</span>
+                                    <span class="confidence-value">98%</span>
+                                </div>
+                                <div class="confidence-bar-large">
+                                    <div class="confidence-fill-large" style="width: 98%;"></div>
+                                </div>
+                                <div class="confidence-description">
+                                    Recommandation basée sur 15 études cliniques et 2,847 cas documentés
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="recommendation-actions">
+                            <div class="actions-left">
+                                <button class="btn btn-ghost btn-small">
+                                    📚 Voir les sources
+                                </button>
+                                <button class="btn btn-outline btn-small">
+                                    📋 Détails complets
+                                </button>
+                            </div>
+                            <div class="actions-right">
+                                <button class="btn btn-danger btn-small">
+                                    ❌ Rejeter
+                                </button>
+                                <button class="btn btn-success btn-small">
+                                    ✅ Appliquer
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Recommandation d'optimisation -->
+                    <div class="recommendation-card medium-priority">
+                        <div class="recommendation-header">
+                            <div class="recommendation-meta">
+                                <div class="recommendation-type">
+                                    <div class="type-icon" style="background: rgba(243, 156, 18, 0.1); color: var(--warning);">🎯</div>
+                                    <div class="type-info">
+                                        <div class="type-title">Optimisation de posologie</div>
+                                        <div class="type-category">Efficacité thérapeutique</div>
+                                    </div>
+                                </div>
+                                <div class="priority-badge priority-medium">Moyenne</div>
+                            </div>
+                            
+                            <h3 class="recommendation-title">
+                                Réduction de posologie Metformine recommandée
+                            </h3>
+                            
+                            <p class="recommendation-description">
+                                Basé sur l'amélioration des paramètres glycémiques et la fonction rénale du patient, 
+                                une réduction de 25% de la posologie pourrait maintenir l'efficacité tout en réduisant les effets secondaires.
+                            </p>
+                            
+                            <div class="patient-info-compact">
+                                <div class="patient-avatar-small">PM</div>
+                                <span><strong>Pierre Martin</strong> • HbA1c: 6.8% (↓0.4) • Créatinine: 95 μmol/L</span>
+                            </div>
+                        </div>
+                        
+                        <div class="recommendation-body">
+                            <div class="evidence-section">
+                                <div class="evidence-title">
+                                    📈 Données patient
+                                </div>
+                                <ul class="evidence-list">
+                                    <li class="evidence-item">
+                                        <span class="evidence-text">Amélioration HbA1c (3 mois)</span>
+                                        <span class="evidence-score">-0.4%</span>
+                                    </li>
+                                    <li class="evidence-item">
+                                        <span class="evidence-text">Stabilité fonction rénale</span>
+                                        <span class="evidence-score">✓</span>
+                                    </li>
+                                    <li class="evidence-item">
+                                        <span class="evidence-text">Effets secondaires rapportés</span>
+                                        <span class="evidence-score">2/5</span>
+                                    </li>
+                                </ul>
+                            </div>
+                            
+                            <div class="confidence-section">
+                                <div class="confidence-header">
+                                    <span class="confidence-label">Fiabilité de la recommandation</span>
+                                    <span class="confidence-value">82%</span>
+                                </div>
+                                <div class="confidence-bar-large">
+                                    <div class="confidence-fill-large" style="width: 82%;"></div>
+                                </div>
+                                <div class="confidence-description">
+                                    Analyse basée sur l'évolution clinique et 8 études de cohorte similaires
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="recommendation-actions">
+                            <div class="actions-left">
+                                <button class="btn btn-ghost btn-small">
+                                    📊 Voir l'évolution
+                                </button>
+                                <button class="btn btn-outline btn-small">
+                                    🔄 Simuler l'ajustement
+                                </button>
+                            </div>
+                            <div class="actions-right">
+                                <button class="btn btn-ghost btn-small">
+                                    ⏰ Reporter
+                                </button>
+                                <button class="btn btn-success btn-small">
+                                    ✅ Appliquer
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Recommandation de suivi -->
+                    <div class="recommendation-card">
+                        <div class="recommendation-header">
+                            <div class="recommendation-meta">
+                                <div class="recommendation-type">
+                                    <div class="type-icon">📅</div>
+                                    <div class="type-info">
+                                        <div class="type-title">Suivi thérapeutique recommandé</div>
+                                        <div class="type-category">Surveillance patient</div>
+                                    </div>
+                                </div>
+                                <div class="priority-badge priority-low">Basse</div>
+                            </div>
+                            
+                            <h3 class="recommendation-title">
+                                Contrôle biologique à programmer
+                            </h3>
+                            
+                            <p class="recommendation-description">
+                                Un bilan hépatique de contrôle est recommandé après 6 semaines de traitement par Atorvastatine, 
+                                conformément aux recommandations de surveillance des statines.
+                            </p>
+                            
+                            <div class="patient-info-compact">
+                                <div class="patient-avatar-small">SB</div>
+                                <span><strong>Sophie Bernard</strong> • Atorvastatine 20mg depuis 4 semaines</span>
+                            </div>
+                        </div>
+                        
+                        <div class="recommendation-body">
+                            <div class="confidence-section">
+                                <div class="confidence-header">
+                                    <span class="confidence-label">Fiabilité de la recommandation</span>
+                                    <span class="confidence-value">95%</span>
+                                </div>
+                                <div class="confidence-bar-large">
+                                    <div class="confidence-fill-large" style="width: 95%;"></div>
+                                </div>
+                                <div class="confidence-description">
+                                    Recommandation standard basée sur les guidelines internationales
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="recommendation-actions">
+                            <div class="actions-left">
+                                <button class="btn btn-ghost btn-small">
+                                    📋 Voir le protocole
+                                </button>
+                            </div>
+                            <div class="actions-right">
+                                <button class="btn btn-outline btn-small">
+                                    📅 Programmer
+                                </button>
+                                <button class="btn btn-success btn-small">
+                                    ✅ Accepter
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <!-- Overlay mobile -->
+    <div class="mobile-overlay"></div>
+    
+    <script src="../js/main.js"></script>
+    <script>
+        // Scripts spécifiques aux recommandations
+        document.addEventListener('DOMContentLoaded', function() {
+            // Gestion des filtres par tags
+            const filterTags = document.querySelectorAll('.filter-tag');
+            filterTags.forEach(tag => {
+                tag.addEventListener('click', function() {
+                    filterTags.forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    const filterText = this.textContent;
+                    OrdoMed.toast.show(`Filtre appliqué: ${filterText}`, 'info');
+                });
+            });
+            
+            // Gestion des actions sur les recommandations
+            const actionButtons = document.querySelectorAll('.recommendation-actions .btn');
+            actionButtons.forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    
+                    const action = this.textContent.trim();
+                    if (action.includes('Appliquer') || action.includes('Accepter')) {
+                        OrdoMed.toast.show('Recommandation acceptée et appliquée', 'success');
+                        // Marquer la carte comme acceptée
+                        const card = this.closest('.recommendation-card');
+                        card.style.opacity = '0.7';
+                        card.style.transform = 'scale(0.98)';
+                    } else if (action.includes('Rejeter')) {
+                        OrdoMed.toast.show('Recommandation rejetée', 'warning');
+                        const card = this.closest('.recommendation-card');
+                        card.style.opacity = '0.5';
+                    } else if (action.includes('Reporter')) {
+                        OrdoMed.toast.show('Recommandation reportée à plus tard', 'info');
+                    } else if (action.includes('Programmer')) {
+                        OrdoMed.toast.show('Rendez-vous programmé', 'success');
+                    }
+                });
+            });
+            
+            // Gestion des options de traitement
+            const treatmentOptions = document.querySelectorAll('.treatment-option');
+            treatmentOptions.forEach(option => {
+                option.addEventListener('click', function() {
+                    treatmentOptions.forEach(opt => opt.classList.remove('recommended'));
+                    this.classList.add('recommended');
+                    
+                    const treatmentName = this.querySelector('.treatment-name').textContent;
+                    OrdoMed.toast.show(`Traitement sélectionné: ${treatmentName}`, 'info');
+                });
+            });
+            
+            // Animation des barres de confiance
+            setTimeout(() => {
+                const confidenceFills = document.querySelectorAll('.confidence-fill-large');
+                confidenceFills.forEach(fill => {
+                    const width = fill.style.width;
+                    fill.style.width = '0%';
+                    setTimeout(() => {
+                        fill.style.width = width;
+                    }, 100);
+                });
+            }, 500);
+        });
+    </script>
+</body>
+</html>
+

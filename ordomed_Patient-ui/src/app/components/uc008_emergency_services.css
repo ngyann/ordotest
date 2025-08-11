@@ -1,0 +1,879 @@
+/*
+ * OrDoMed - Page de Services d'Urgence (UC008)
+ * Description: Styles pour les services d'urgence, ambulances et pharmacies
+ * Responsive: Mobile-first design
+ */
+
+/* Header d'urgence */
+.emergency-header {
+  background: linear-gradient(135deg, var(--error-red) 0%, #dc3545 100%);
+  color: var(--white);
+}
+
+.emergency-call {
+  background: rgba(255, 255, 255, 0.2);
+  animation: pulse-emergency 2s infinite;
+}
+
+@keyframes pulse-emergency {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.1); }
+}
+
+/* Section d'alerte d'urgence */
+.emergency-header-section {
+  margin-bottom: var(--spacing-xl);
+}
+
+.emergency-alert {
+  background: linear-gradient(135deg, var(--error-red) 0%, #dc3545 100%);
+  color: var(--white);
+  padding: var(--spacing-xl);
+  border-radius: var(--border-radius-lg);
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-lg);
+  margin: 0 calc(-1 * var(--spacing-md));
+  box-shadow: var(--shadow-lg);
+}
+
+@media (max-width: 768px) {
+  .emergency-alert {
+    margin: 0 calc(-1 * var(--spacing-sm));
+    padding: var(--spacing-lg);
+    flex-direction: column;
+    text-align: center;
+  }
+}
+
+.alert-icon {
+  font-size: var(--font-size-3xl);
+  animation: flash 1.5s infinite;
+  flex-shrink: 0;
+}
+
+@keyframes flash {
+  0%, 50%, 100% { opacity: 1; }
+  25%, 75% { opacity: 0.5; }
+}
+
+.alert-content h1 {
+  margin: 0 0 var(--spacing-sm) 0;
+  font-size: var(--font-size-2xl);
+  font-weight: 700;
+}
+
+.alert-subtitle {
+  margin: 0;
+  font-size: var(--font-size-base);
+  opacity: 0.9;
+}
+
+/* Numéros d'urgence */
+.emergency-numbers {
+  margin-bottom: var(--spacing-2xl);
+}
+
+.emergency-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--spacing-md);
+  margin-top: var(--spacing-lg);
+}
+
+@media (max-width: 480px) {
+  .emergency-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.emergency-card {
+  background: var(--white);
+  border: 3px solid var(--light-gray);
+  border-radius: var(--border-radius-lg);
+  padding: var(--spacing-lg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  position: relative;
+  overflow: hidden;
+}
+
+.emergency-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-xl);
+}
+
+.emergency-card.urgent {
+  border-color: var(--error-red);
+  background: linear-gradient(135deg, var(--white) 0%, rgba(220, 53, 69, 0.05) 100%);
+}
+
+.emergency-card.urgent:hover {
+  border-color: var(--error-red);
+  background: linear-gradient(135deg, var(--white) 0%, rgba(220, 53, 69, 0.1) 100%);
+}
+
+.emergency-icon {
+  width: 64px;
+  height: 64px;
+  background: var(--primary-blue);
+  color: var(--white);
+  border-radius: var(--border-radius-full);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--font-size-2xl);
+  margin-bottom: var(--spacing-md);
+  transition: all var(--transition-fast);
+}
+
+.emergency-card.urgent .emergency-icon {
+  background: var(--error-red);
+  animation: pulse-icon 2s infinite;
+}
+
+@keyframes pulse-icon {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.1); }
+}
+
+.emergency-info {
+  flex: 1;
+  margin-bottom: var(--spacing-md);
+}
+
+.emergency-title {
+  margin: 0 0 var(--spacing-xs) 0;
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+  color: var(--text-dark);
+}
+
+.emergency-number {
+  margin: 0 0 var(--spacing-xs) 0;
+  font-size: var(--font-size-3xl);
+  font-weight: 700;
+  color: var(--primary-blue);
+}
+
+.emergency-card.urgent .emergency-number {
+  color: var(--error-red);
+}
+
+.emergency-description {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--dark-gray);
+}
+
+.call-indicator {
+  position: absolute;
+  top: var(--spacing-sm);
+  right: var(--spacing-sm);
+  width: 32px;
+  height: 32px;
+  background: var(--success-green);
+  color: var(--white);
+  border-radius: var(--border-radius-full);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--font-size-sm);
+  opacity: 0;
+  transition: all var(--transition-fast);
+}
+
+.emergency-card:hover .call-indicator {
+  opacity: 1;
+  transform: scale(1.1);
+}
+
+/* Services d'urgence */
+.emergency-services {
+  margin-bottom: var(--spacing-2xl);
+}
+
+.services-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: var(--spacing-lg);
+  margin-top: var(--spacing-lg);
+}
+
+@media (max-width: 768px) {
+  .services-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.service-card {
+  background: var(--white);
+  border-radius: var(--border-radius-lg);
+  box-shadow: var(--shadow-md);
+  padding: var(--spacing-xl);
+  transition: all var(--transition-fast);
+  border-left: 4px solid var(--primary-blue);
+}
+
+.service-card.priority {
+  border-left-color: var(--error-red);
+  background: linear-gradient(135deg, var(--white) 0%, rgba(220, 53, 69, 0.02) 100%);
+}
+
+.service-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg);
+}
+
+.service-header {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+  margin-bottom: var(--spacing-md);
+}
+
+.service-icon {
+  width: 48px;
+  height: 48px;
+  background: var(--primary-blue);
+  color: var(--white);
+  border-radius: var(--border-radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--font-size-lg);
+  flex-shrink: 0;
+}
+
+.service-card.priority .service-icon {
+  background: var(--error-red);
+}
+
+.service-title {
+  margin: 0;
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+  color: var(--text-dark);
+}
+
+.service-description {
+  color: var(--dark-gray);
+  line-height: 1.5;
+  margin-bottom: var(--spacing-lg);
+}
+
+.service-features {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-xs);
+  margin-bottom: var(--spacing-lg);
+}
+
+.feature-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  padding: var(--spacing-xs) var(--spacing-sm);
+  background: var(--light-gray);
+  border-radius: var(--border-radius-sm);
+  font-size: var(--font-size-xs);
+  font-weight: 500;
+  color: var(--dark-gray);
+}
+
+.feature-tag i {
+  font-size: var(--font-size-xs);
+  color: var(--primary-blue);
+}
+
+/* Section pharmacies */
+.pharmacy-section {
+  margin-bottom: var(--spacing-2xl);
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--spacing-lg);
+  flex-wrap: wrap;
+  gap: var(--spacing-md);
+}
+
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  margin: 0;
+  font-size: var(--font-size-xl);
+  font-weight: 600;
+  color: var(--text-dark);
+}
+
+.section-title i {
+  color: var(--primary-blue);
+}
+
+/* Carte des pharmacies */
+.map-container {
+  background: var(--white);
+  border-radius: var(--border-radius-lg);
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+  margin-bottom: var(--spacing-lg);
+}
+
+.map-placeholder {
+  height: 300px;
+  background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+  position: relative;
+  overflow: hidden;
+}
+
+.map-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.map-controls {
+  position: absolute;
+  top: var(--spacing-md);
+  right: var(--spacing-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+  z-index: 10;
+}
+
+.map-control {
+  width: 40px;
+  height: 40px;
+  background: var(--white);
+  border: none;
+  border-radius: var(--border-radius-md);
+  box-shadow: var(--shadow-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  color: var(--text-dark);
+}
+
+.map-control:hover {
+  background: var(--light-gray);
+  transform: scale(1.05);
+}
+
+.map-content {
+  flex: 1;
+  position: relative;
+}
+
+.location-marker {
+  position: absolute;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--border-radius-full);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  box-shadow: var(--shadow-md);
+}
+
+.user-location {
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: var(--primary-blue);
+  color: var(--white);
+  animation: pulse-location 2s infinite;
+}
+
+@keyframes pulse-location {
+  0%, 100% { transform: translate(-50%, -50%) scale(1); }
+  50% { transform: translate(-50%, -50%) scale(1.2); }
+}
+
+.pharmacy-marker {
+  background: var(--success-green);
+  color: var(--white);
+  transform: translate(-50%, -50%);
+}
+
+.pharmacy-marker:hover {
+  transform: translate(-50%, -50%) scale(1.2);
+  z-index: 5;
+}
+
+.map-info {
+  position: absolute;
+  bottom: var(--spacing-md);
+  left: var(--spacing-md);
+  right: var(--spacing-md);
+  background: rgba(255, 255, 255, 0.9);
+  padding: var(--spacing-sm);
+  border-radius: var(--border-radius-md);
+  font-size: var(--font-size-sm);
+  color: var(--dark-gray);
+  text-align: center;
+}
+
+.map-info i {
+  color: var(--primary-blue);
+  margin-right: var(--spacing-xs);
+}
+
+/* Liste des pharmacies */
+.pharmacy-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+.pharmacy-item {
+  background: var(--white);
+  border: 2px solid var(--light-gray);
+  border-radius: var(--border-radius-md);
+  padding: var(--spacing-lg);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  gap: var(--spacing-md);
+}
+
+.pharmacy-item:hover {
+  border-color: var(--primary-blue);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+@media (max-width: 768px) {
+  .pharmacy-item {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+.pharmacy-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.pharmacy-name {
+  margin: 0 0 var(--spacing-xs) 0;
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+  color: var(--text-dark);
+}
+
+.pharmacy-address {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  margin: 0 0 var(--spacing-sm) 0;
+  font-size: var(--font-size-sm);
+  color: var(--dark-gray);
+}
+
+.pharmacy-address i {
+  color: var(--primary-blue);
+  flex-shrink: 0;
+}
+
+.pharmacy-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-md);
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  padding: var(--spacing-xs) var(--spacing-sm);
+  border-radius: var(--border-radius-sm);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+}
+
+.status-badge.open {
+  background: rgba(40, 167, 69, 0.1);
+  color: var(--success-green);
+}
+
+.status-badge.guard {
+  background: rgba(0, 123, 255, 0.1);
+  color: var(--primary-blue);
+}
+
+.status-badge.closed {
+  background: rgba(108, 117, 125, 0.1);
+  color: var(--dark-gray);
+}
+
+.distance {
+  font-weight: 600;
+  color: var(--primary-blue);
+  font-size: var(--font-size-sm);
+}
+
+.pharmacy-actions {
+  display: flex;
+  gap: var(--spacing-sm);
+  flex-shrink: 0;
+}
+
+@media (max-width: 768px) {
+  .pharmacy-actions {
+    justify-content: space-between;
+    margin-top: var(--spacing-md);
+  }
+}
+
+/* Informations importantes */
+.emergency-info {
+  margin-bottom: var(--spacing-2xl);
+}
+
+.info-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: var(--spacing-lg);
+  margin-top: var(--spacing-lg);
+}
+
+@media (max-width: 768px) {
+  .info-cards {
+    grid-template-columns: 1fr;
+  }
+}
+
+.info-card {
+  background: var(--white);
+  border-radius: var(--border-radius-lg);
+  box-shadow: var(--shadow-md);
+  padding: var(--spacing-xl);
+  display: flex;
+  gap: var(--spacing-lg);
+  transition: all var(--transition-fast);
+}
+
+.info-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg);
+}
+
+@media (max-width: 480px) {
+  .info-card {
+    flex-direction: column;
+    text-align: center;
+    padding: var(--spacing-lg);
+  }
+}
+
+.info-icon {
+  width: 48px;
+  height: 48px;
+  background: var(--primary-blue);
+  color: var(--white);
+  border-radius: var(--border-radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--font-size-lg);
+  flex-shrink: 0;
+}
+
+.info-content {
+  flex: 1;
+}
+
+.info-content h4 {
+  margin: 0 0 var(--spacing-md) 0;
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+  color: var(--text-dark);
+}
+
+.info-content ul {
+  margin: 0;
+  padding-left: var(--spacing-lg);
+  color: var(--dark-gray);
+}
+
+.info-content li {
+  margin-bottom: var(--spacing-xs);
+  line-height: 1.4;
+}
+
+/* Modal pharmacie */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  opacity: 0;
+  visibility: hidden;
+  transition: all var(--transition-normal);
+  padding: var(--spacing-md);
+}
+
+.modal-overlay.active {
+  opacity: 1;
+  visibility: visible;
+}
+
+.modal-content {
+  background: var(--white);
+  border-radius: var(--border-radius-lg);
+  box-shadow: var(--shadow-xl);
+  width: 100%;
+  max-width: 500px;
+  max-height: 90vh;
+  overflow-y: auto;
+  transform: scale(0.9);
+  transition: transform var(--transition-normal);
+}
+
+.modal-overlay.active .modal-content {
+  transform: scale(1);
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--spacing-lg);
+  border-bottom: 1px solid var(--light-gray);
+}
+
+.modal-title {
+  margin: 0;
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+  color: var(--text-dark);
+}
+
+.modal-close {
+  background: none;
+  border: none;
+  font-size: var(--font-size-lg);
+  color: var(--dark-gray);
+  cursor: pointer;
+  padding: var(--spacing-xs);
+  border-radius: var(--border-radius-sm);
+  transition: all var(--transition-fast);
+}
+
+.modal-close:hover {
+  color: var(--error-red);
+  background: var(--light-gray);
+}
+
+.modal-body {
+  padding: var(--spacing-lg);
+}
+
+.pharmacy-details .pharmacy-address {
+  margin-bottom: var(--spacing-lg);
+  font-size: var(--font-size-base);
+}
+
+.pharmacy-hours,
+.pharmacy-services {
+  margin-bottom: var(--spacing-lg);
+}
+
+.pharmacy-hours h4,
+.pharmacy-services h4 {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  margin-bottom: var(--spacing-md);
+  font-size: var(--font-size-base);
+  font-weight: 600;
+  color: var(--text-dark);
+}
+
+.pharmacy-hours h4 i,
+.pharmacy-services h4 i {
+  color: var(--primary-blue);
+}
+
+.pharmacy-hours ul {
+  margin: 0;
+  padding-left: var(--spacing-lg);
+  color: var(--dark-gray);
+}
+
+.pharmacy-hours li {
+  margin-bottom: var(--spacing-xs);
+}
+
+.services-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-xs);
+}
+
+.service-tag {
+  padding: var(--spacing-xs) var(--spacing-sm);
+  background: var(--light-gray);
+  border-radius: var(--border-radius-sm);
+  font-size: var(--font-size-xs);
+  font-weight: 500;
+  color: var(--dark-gray);
+}
+
+.modal-actions {
+  display: flex;
+  gap: var(--spacing-md);
+  justify-content: flex-end;
+  padding: var(--spacing-lg);
+  border-top: 1px solid var(--light-gray);
+}
+
+@media (max-width: 480px) {
+  .modal-actions {
+    flex-direction: column;
+  }
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .emergency-alert {
+    padding: var(--spacing-lg);
+  }
+  
+  .alert-content h1 {
+    font-size: var(--font-size-xl);
+  }
+  
+  .emergency-icon {
+    width: 56px;
+    height: 56px;
+    font-size: var(--font-size-xl);
+  }
+  
+  .emergency-number {
+    font-size: var(--font-size-2xl);
+  }
+  
+  .service-card {
+    padding: var(--spacing-lg);
+  }
+  
+  .map-placeholder {
+    height: 250px;
+  }
+}
+
+@media (max-width: 480px) {
+  .emergency-alert {
+    margin: 0 calc(-1 * var(--spacing-sm));
+    padding: var(--spacing-md);
+  }
+  
+  .alert-icon {
+    font-size: var(--font-size-2xl);
+  }
+  
+  .emergency-grid {
+    gap: var(--spacing-sm);
+  }
+  
+  .emergency-card {
+    padding: var(--spacing-md);
+  }
+  
+  .emergency-icon {
+    width: 48px;
+    height: 48px;
+    font-size: var(--font-size-lg);
+  }
+  
+  .services-grid {
+    gap: var(--spacing-md);
+  }
+  
+  .service-card {
+    padding: var(--spacing-md);
+  }
+  
+  .map-placeholder {
+    height: 200px;
+  }
+  
+  .pharmacy-item {
+    padding: var(--spacing-md);
+  }
+  
+  .info-card {
+    padding: var(--spacing-md);
+  }
+}
+
+/* États de focus pour l'accessibilité */
+.emergency-card:focus-visible,
+.service-card:focus-visible,
+.pharmacy-item:focus-visible {
+  outline: 2px solid var(--primary-blue);
+  outline-offset: 2px;
+}
+
+.map-control:focus-visible,
+.modal-close:focus-visible {
+  outline: 2px solid var(--primary-blue);
+  outline-offset: 2px;
+}
+
+/* Animations d'urgence */
+.emergency-card.urgent:hover .emergency-icon {
+  animation: shake 0.5s ease-in-out;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-2px); }
+  75% { transform: translateX(2px); }
+}
+
+/* Amélioration de l'expérience utilisateur */
+.emergency-card:active {
+  transform: translateY(-2px);
+}
+
+.service-card:active {
+  transform: translateY(-1px);
+}
+
+.pharmacy-item:active {
+  transform: translateY(-1px);
+}
+
+.location-marker:active {
+  transform: translate(-50%, -50%) scale(0.9);
+}
+

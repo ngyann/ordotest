@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="OrDoMed - Thèmes Santé Éducatifs">
+    <meta name="author" content="OrDoMed Team">
+    <title>OrDoMed - Éducation Santé</title>
+    
+    <!-- CSS Global -->
+    <link rel="stylesheet" href="../../../assets/css/global.css">
+    
+    <!-- CSS Spécifique à la page -->
+    <link rel="stylesheet" href="uc006_health_themes.css">
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="../../../assets/images/favicon.ico">
+    
+    <!-- Meta tags pour PWA -->
+    <meta name="theme-color" content="#007BFF">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+</head>
+<body>
+    <!-- Header Navigation -->
+    <header class="navbar" id="main-header">
+        <div class="container">
+            <nav class="d-flex justify-between align-center">
+                <div class="nav-left d-flex align-center gap-md">
+                    <button class="btn-icon" onclick="goBack()">
+                        <i class="fas fa-arrow-left"></i>
+                    </button>
+                    <div class="navbar-brand">
+                        <i class="fas fa-heartbeat"></i>
+                        OrDoMed
+                    </div>
+                </div>
+                <div class="nav-actions d-flex align-center gap-sm">
+                    <button class="btn-icon" onclick="searchThemes()">
+                        <i class="fas fa-search"></i>
+                    </button>
+                    <button class="btn-icon" onclick="bookmarkThemes()">
+                        <i class="fas fa-bookmark"></i>
+                    </button>
+                    <button class="btn-icon" onclick="showMenu()">
+                        <i class="fas fa-ellipsis-v"></i>
+                    </button>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Contenu principal -->
+    <main class="main-content" id="main-content">
+        <div class="container">
+            <!-- En-tête de la page -->
+            <section class="page-header">
+                <h1 class="page-title">
+                    <i class="fas fa-graduation-cap"></i>
+                    Éducation Santé
+                </h1>
+                <p class="page-subtitle">Découvrez des informations fiables pour prendre soin de votre santé</p>
+            </section>
+
+            <!-- Barre de recherche -->
+            <section class="search-section">
+                <div class="search-container">
+                    <div class="search-input-wrapper">
+                        <i class="fas fa-search search-icon"></i>
+                        <input 
+                            type="text" 
+                            class="search-input" 
+                            placeholder="Rechercher un thème de santé..."
+                            id="theme-search"
+                            onkeyup="filterThemes()"
+                        >
+                        <button class="search-clear" onclick="clearSearch()" style="display: none;">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Catégories populaires -->
+            <section class="categories-section">
+                <h2 class="section-title">
+                    <i class="fas fa-fire"></i>
+                    Catégories populaires
+                </h2>
+                
+                <div class="categories-grid">
+                    <button class="category-card" onclick="filterByCategory('nutrition')">
+                        <div class="category-icon">
+                            <i class="fas fa-apple-alt"></i>
+                        </div>
+                        <h3 class="category-title">Nutrition</h3>
+                        <p class="category-count">12 articles</p>
+                    </button>
+
+                    <button class="category-card" onclick="filterByCategory('exercise')">
+                        <div class="category-icon">
+                            <i class="fas fa-dumbbell"></i>
+                        </div>
+                        <h3 class="category-title">Exercice</h3>
+                        <p class="category-count">8 articles</p>
+                    </button>
+
+                    <button class="category-card" onclick="filterByCategory('mental-health')">
+                        <div class="category-icon">
+                            <i class="fas fa-brain"></i>
+                        </div>
+                        <h3 class="category-title">Santé mentale</h3>
+                        <p class="category-count">15 articles</p>
+                    </button>
+
+                    <button class="category-card" onclick="filterByCategory('prevention')">
+                        <div class="category-icon">
+                            <i class="fas fa-shield-alt"></i>
+                        </div>
+                        <h3 class="category-title">Prévention</h3>
+                        <p class="category-count">10 articles</p>
+                    </button>
+
+                    <button class="category-card" onclick="filterByCategory('chronic-diseases')">
+                        <div class="category-icon">
+                            <i class="fas fa-heartbeat"></i>
+                        </div>
+                        <h3 class="category-title">Maladies chroniques</h3>
+                        <p class="category-count">9 articles</p>
+                    </button>
+
+                    <button class="category-card" onclick="filterByCategory('women-health')">
+                        <div class="category-icon">
+                            <i class="fas fa-venus"></i>
+                        </div>
+                        <h3 class="category-title">Santé féminine</h3>
+                        <p class="category-count">7 articles</p>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Articles en vedette -->
+            <section class="featured-section">
+                <h2 class="section-title">
+                    <i class="fas fa-star"></i>
+                    Articles en vedette
+                </h2>
+                
+                <div class="featured-grid">
+                    <article class="featured-article" onclick="openArticle('featured-1')">
+                        <div class="article-image">
+                            <img src="https://via.placeholder.com/400x200/28A745/FFFFFF?text=Nutrition" alt="Guide nutrition">
+                            <div class="article-badge featured">
+                                <i class="fas fa-star"></i>
+                                Vedette
+                            </div>
+                        </div>
+                        <div class="article-content">
+                            <div class="article-meta">
+                                <span class="article-category nutrition">
+                                    <i class="fas fa-apple-alt"></i>
+                                    Nutrition
+                                </span>
+                                <span class="article-reading-time">
+                                    <i class="fas fa-clock"></i>
+                                    5 min
+                                </span>
+                            </div>
+                            <h3 class="article-title">Guide complet pour une alimentation équilibrée</h3>
+                            <p class="article-excerpt">
+                                Découvrez les principes fondamentaux d'une alimentation saine et équilibrée pour maintenir votre forme et votre santé au quotidien.
+                            </p>
+                            <div class="article-stats">
+                                <span class="stat-item">
+                                    <i class="fas fa-eye"></i>
+                                    2.5k vues
+                                </span>
+                                <span class="stat-item">
+                                    <i class="fas fa-thumbs-up"></i>
+                                    89% utile
+                                </span>
+                            </div>
+                        </div>
+                    </article>
+
+                    <article class="featured-article" onclick="openArticle('featured-2')">
+                        <div class="article-image">
+                            <img src="https://via.placeholder.com/400x200/007BFF/FFFFFF?text=Exercice" alt="Exercice physique">
+                            <div class="article-badge trending">
+                                <i class="fas fa-trending-up"></i>
+                                Tendance
+                            </div>
+                        </div>
+                        <div class="article-content">
+                            <div class="article-meta">
+                                <span class="article-category exercise">
+                                    <i class="fas fa-dumbbell"></i>
+                                    Exercice
+                                </span>
+                                <span class="article-reading-time">
+                                    <i class="fas fa-clock"></i>
+                                    7 min
+                                </span>
+                            </div>
+                            <h3 class="article-title">10 exercices simples à faire chez soi</h3>
+                            <p class="article-excerpt">
+                                Un programme d'exercices adapté à tous les niveaux pour rester en forme sans équipement spécialisé, directement depuis votre domicile.
+                            </p>
+                            <div class="article-stats">
+                                <span class="stat-item">
+                                    <i class="fas fa-eye"></i>
+                                    1.8k vues
+                                </span>
+                                <span class="stat-item">
+                                    <i class="fas fa-thumbs-up"></i>
+                                    92% utile
+                                </span>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+            </section>
+
+            <!-- Liste des thèmes -->
+            <section class="themes-section">
+                <div class="section-header">
+                    <h2 class="section-title">
+                        <i class="fas fa-list"></i>
+                        Tous les thèmes
+                    </h2>
+                    <div class="sort-filter">
+                        <select id="sort-select" class="sort-select" onchange="sortThemes()">
+                            <option value="recent">Plus récents</option>
+                            <option value="popular">Plus populaires</option>
+                            <option value="alphabetical">Alphabétique</option>
+                            <option value="reading-time">Temps de lecture</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="themes-grid" id="themes-grid">
+                    <!-- Thème 1 -->
+                    <article class="theme-card" data-category="mental-health" data-title="gestion du stress" onclick="openArticle('theme-1')">
+                        <div class="theme-image">
+                            <img src="https://via.placeholder.com/300x150/6C757D/FFFFFF?text=Stress" alt="Gestion du stress">
+                            <div class="theme-overlay">
+                                <button class="bookmark-btn" onclick="toggleBookmark(event, 'theme-1')">
+                                    <i class="far fa-bookmark"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="theme-content">
+                            <div class="theme-meta">
+                                <span class="theme-category mental-health">
+                                    <i class="fas fa-brain"></i>
+                                    Santé mentale
+                                </span>
+                                <span class="theme-date">
+                                    <i class="fas fa-calendar"></i>
+                                    15 Jan 2024
+                                </span>
+                            </div>
+                            <h3 class="theme-title">Techniques de gestion du stress au quotidien</h3>
+                            <p class="theme-excerpt">
+                                Apprenez des méthodes efficaces pour gérer le stress et l'anxiété dans votre vie quotidienne.
+                            </p>
+                            <div class="theme-footer">
+                                <span class="reading-time">
+                                    <i class="fas fa-clock"></i>
+                                    6 min
+                                </span>
+                                <span class="difficulty easy">
+                                    <i class="fas fa-signal"></i>
+                                    Facile
+                                </span>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- Thème 2 -->
+                    <article class="theme-card" data-category="nutrition" data-title="vitamines essentielles" onclick="openArticle('theme-2')">
+                        <div class="theme-image">
+                            <img src="https://via.placeholder.com/300x150/28A745/FFFFFF?text=Vitamines" alt="Vitamines essentielles">
+                            <div class="theme-overlay">
+                                <button class="bookmark-btn" onclick="toggleBookmark(event, 'theme-2')">
+                                    <i class="far fa-bookmark"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="theme-content">
+                            <div class="theme-meta">
+                                <span class="theme-category nutrition">
+                                    <i class="fas fa-apple-alt"></i>
+                                    Nutrition
+                                </span>
+                                <span class="theme-date">
+                                    <i class="fas fa-calendar"></i>
+                                    12 Jan 2024
+                                </span>
+                            </div>
+                            <h3 class="theme-title">Les vitamines essentielles pour votre santé</h3>
+                            <p class="theme-excerpt">
+                                Découvrez quelles vitamines sont indispensables et comment les intégrer dans votre alimentation.
+                            </p>
+                            <div class="theme-footer">
+                                <span class="reading-time">
+                                    <i class="fas fa-clock"></i>
+                                    8 min
+                                </span>
+                                <span class="difficulty medium">
+                                    <i class="fas fa-signal"></i>
+                                    Moyen
+                                </span>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- Thème 3 -->
+                    <article class="theme-card" data-category="prevention" data-title="prévention cardiovasculaire" onclick="openArticle('theme-3')">
+                        <div class="theme-image">
+                            <img src="https://via.placeholder.com/300x150/DC3545/FFFFFF?text=Coeur" alt="Prévention cardiovasculaire">
+                            <div class="theme-overlay">
+                                <button class="bookmark-btn" onclick="toggleBookmark(event, 'theme-3')">
+                                    <i class="far fa-bookmark"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="theme-content">
+                            <div class="theme-meta">
+                                <span class="theme-category prevention">
+                                    <i class="fas fa-shield-alt"></i>
+                                    Prévention
+                                </span>
+                                <span class="theme-date">
+                                    <i class="fas fa-calendar"></i>
+                                    10 Jan 2024
+                                </span>
+                            </div>
+                            <h3 class="theme-title">Prévention des maladies cardiovasculaires</h3>
+                            <p class="theme-excerpt">
+                                Les bonnes habitudes à adopter pour protéger votre cœur et votre système cardiovasculaire.
+                            </p>
+                            <div class="theme-footer">
+                                <span class="reading-time">
+                                    <i class="fas fa-clock"></i>
+                                    10 min
+                                </span>
+                                <span class="difficulty medium">
+                                    <i class="fas fa-signal"></i>
+                                    Moyen
+                                </span>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- Thème 4 -->
+                    <article class="theme-card" data-category="exercise" data-title="yoga débutant" onclick="openArticle('theme-4')">
+                        <div class="theme-image">
+                            <img src="https://via.placeholder.com/300x150/17A2B8/FFFFFF?text=Yoga" alt="Yoga pour débutants">
+                            <div class="theme-overlay">
+                                <button class="bookmark-btn" onclick="toggleBookmark(event, 'theme-4')">
+                                    <i class="far fa-bookmark"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="theme-content">
+                            <div class="theme-meta">
+                                <span class="theme-category exercise">
+                                    <i class="fas fa-dumbbell"></i>
+                                    Exercice
+                                </span>
+                                <span class="theme-date">
+                                    <i class="fas fa-calendar"></i>
+                                    8 Jan 2024
+                                </span>
+                            </div>
+                            <h3 class="theme-title">Yoga pour débutants : premiers pas</h3>
+                            <p class="theme-excerpt">
+                                Guide complet pour commencer le yoga en douceur et découvrir ses bienfaits sur le corps et l'esprit.
+                            </p>
+                            <div class="theme-footer">
+                                <span class="reading-time">
+                                    <i class="fas fa-clock"></i>
+                                    12 min
+                                </span>
+                                <span class="difficulty easy">
+                                    <i class="fas fa-signal"></i>
+                                    Facile
+                                </span>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- Thème 5 -->
+                    <article class="theme-card" data-category="women-health" data-title="santé féminine" onclick="openArticle('theme-5')">
+                        <div class="theme-image">
+                            <img src="https://via.placeholder.com/300x150/E83E8C/FFFFFF?text=Femme" alt="Santé féminine">
+                            <div class="theme-overlay">
+                                <button class="bookmark-btn" onclick="toggleBookmark(event, 'theme-5')">
+                                    <i class="far fa-bookmark"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="theme-content">
+                            <div class="theme-meta">
+                                <span class="theme-category women-health">
+                                    <i class="fas fa-venus"></i>
+                                    Santé féminine
+                                </span>
+                                <span class="theme-date">
+                                    <i class="fas fa-calendar"></i>
+                                    5 Jan 2024
+                                </span>
+                            </div>
+                            <h3 class="theme-title">Santé féminine : suivi gynécologique</h3>
+                            <p class="theme-excerpt">
+                                L'importance du suivi gynécologique régulier et les examens de dépistage recommandés.
+                            </p>
+                            <div class="theme-footer">
+                                <span class="reading-time">
+                                    <i class="fas fa-clock"></i>
+                                    9 min
+                                </span>
+                                <span class="difficulty medium">
+                                    <i class="fas fa-signal"></i>
+                                    Moyen
+                                </span>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- Thème 6 -->
+                    <article class="theme-card" data-category="chronic-diseases" data-title="diabète gestion" onclick="openArticle('theme-6')">
+                        <div class="theme-image">
+                            <img src="https://via.placeholder.com/300x150/FFC107/000000?text=Diabete" alt="Gestion du diabète">
+                            <div class="theme-overlay">
+                                <button class="bookmark-btn" onclick="toggleBookmark(event, 'theme-6')">
+                                    <i class="far fa-bookmark"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="theme-content">
+                            <div class="theme-meta">
+                                <span class="theme-category chronic-diseases">
+                                    <i class="fas fa-heartbeat"></i>
+                                    Maladies chroniques
+                                </span>
+                                <span class="theme-date">
+                                    <i class="fas fa-calendar"></i>
+                                    3 Jan 2024
+                                </span>
+                            </div>
+                            <h3 class="theme-title">Vivre avec le diabète : conseils pratiques</h3>
+                            <p class="theme-excerpt">
+                                Guide pratique pour bien gérer son diabète au quotidien et maintenir une bonne qualité de vie.
+                            </p>
+                            <div class="theme-footer">
+                                <span class="reading-time">
+                                    <i class="fas fa-clock"></i>
+                                    15 min
+                                </span>
+                                <span class="difficulty advanced">
+                                    <i class="fas fa-signal"></i>
+                                    Avancé
+                                </span>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+                
+                <!-- Message si aucun résultat -->
+                <div class="no-results" id="no-results" style="display: none;">
+                    <div class="no-results-icon">
+                        <i class="fas fa-search"></i>
+                    </div>
+                    <h3 class="no-results-title">Aucun résultat trouvé</h3>
+                    <p class="no-results-description">
+                        Essayez de modifier vos critères de recherche ou explorez nos catégories populaires.
+                    </p>
+                    <button class="btn btn-primary" onclick="clearSearch()">
+                        <i class="fas fa-refresh"></i>
+                        Réinitialiser la recherche
+                    </button>
+                </div>
+            </section>
+
+            <!-- Newsletter -->
+            <section class="newsletter-section">
+                <div class="newsletter-card">
+                    <div class="newsletter-content">
+                        <h3 class="newsletter-title">
+                            <i class="fas fa-envelope"></i>
+                            Restez informé
+                        </h3>
+                        <p class="newsletter-description">
+                            Recevez les derniers articles de santé directement dans votre boîte mail.
+                        </p>
+                    </div>
+                    <div class="newsletter-form">
+                        <div class="form-group">
+                            <input 
+                                type="email" 
+                                class="form-input" 
+                                placeholder="Votre adresse email"
+                                id="newsletter-email"
+                            >
+                            <button class="btn btn-primary" onclick="subscribeNewsletter()">
+                                <i class="fas fa-paper-plane"></i>
+                                S'abonner
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Scripts JavaScript -->
+    <script>
+        // Variables globales
+        let bookmarkedThemes = JSON.parse(localStorage.getItem('bookmarked-themes') || '[]');
+        let currentFilter = 'all';
+
+        // Gestion de la recherche
+        function filterThemes() {
+            const searchTerm = document.getElementById('theme-search').value.toLowerCase();
+            const themes = document.querySelectorAll('.theme-card');
+            const clearBtn = document.querySelector('.search-clear');
+            let visibleCount = 0;
+
+            // Afficher/masquer le bouton de suppression
+            if (searchTerm.length > 0) {
+                clearBtn.style.display = 'block';
+            } else {
+                clearBtn.style.display = 'none';
+            }
+
+            themes.forEach(theme => {
+                const title = theme.dataset.title.toLowerCase();
+                const category = theme.dataset.category.toLowerCase();
+                const content = theme.querySelector('.theme-excerpt').textContent.toLowerCase();
+                
+                const matches = title.includes(searchTerm) || 
+                               category.includes(searchTerm) || 
+                               content.includes(searchTerm);
+                
+                if (matches && (currentFilter === 'all' || theme.dataset.category === currentFilter)) {
+                    theme.style.display = 'block';
+                    visibleCount++;
+                } else {
+                    theme.style.display = 'none';
+                }
+            });
+
+            // Afficher/masquer le message "aucun résultat"
+            const noResults = document.getElementById('no-results');
+            if (visibleCount === 0) {
+                noResults.style.display = 'block';
+            } else {
+                noResults.style.display = 'none';
+            }
+        }
+
+        function clearSearch() {
+            document.getElementById('theme-search').value = '';
+            document.querySelector('.search-clear').style.display = 'none';
+            currentFilter = 'all';
+            filterThemes();
+        }
+
+        function searchThemes() {
+            document.getElementById('theme-search').focus();
+        }
+
+        // Gestion des catégories
+        function filterByCategory(category) {
+            currentFilter = category;
+            const themes = document.querySelectorAll('.theme-card');
+            let visibleCount = 0;
+
+            themes.forEach(theme => {
+                if (theme.dataset.category === category) {
+                    theme.style.display = 'block';
+                    visibleCount++;
+                } else {
+                    theme.style.display = 'none';
+                }
+            });
+
+            // Mettre à jour l'affichage
+            const noResults = document.getElementById('no-results');
+            if (visibleCount === 0) {
+                noResults.style.display = 'block';
+            } else {
+                noResults.style.display = 'none';
+            }
+
+            showNotification(`${visibleCount} article(s) dans la catégorie sélectionnée`, 'info');
+        }
+
+        // Gestion du tri
+        function sortThemes() {
+            const sortValue = document.getElementById('sort-select').value;
+            const container = document.getElementById('themes-grid');
+            const themes = Array.from(container.querySelectorAll('.theme-card'));
+
+            themes.sort((a, b) => {
+                switch (sortValue) {
+                    case 'recent':
+                        // Tri par date (simulation)
+                        const dateA = new Date(a.querySelector('.theme-date').textContent.replace('15 Jan 2024', '2024-01-15'));
+                        const dateB = new Date(b.querySelector('.theme-date').textContent.replace('15 Jan 2024', '2024-01-15'));
+                        return dateB - dateA;
+                    
+                    case 'alphabetical':
+                        return a.dataset.title.localeCompare(b.dataset.title);
+                    
+                    case 'reading-time':
+                        const timeA = parseInt(a.querySelector('.reading-time').textContent);
+                        const timeB = parseInt(b.querySelector('.reading-time').textContent);
+                        return timeA - timeB;
+                    
+                    case 'popular':
+                    default:
+                        // Tri par popularité (simulation)
+                        return Math.random() - 0.5;
+                }
+            });
+
+            // Réorganiser les éléments
+            themes.forEach(theme => {
+                container.appendChild(theme);
+            });
+
+            showNotification('Articles triés', 'info');
+        }
+
+        // Gestion des favoris
+        function toggleBookmark(event, themeId) {
+            event.stopPropagation();
+            const button = event.currentTarget;
+            const icon = button.querySelector('i');
+            
+            if (bookmarkedThemes.includes(themeId)) {
+                // Retirer des favoris
+                bookmarkedThemes = bookmarkedThemes.filter(id => id !== themeId);
+                icon.className = 'far fa-bookmark';
+                showNotification('Retiré des favoris', 'info');
+            } else {
+                // Ajouter aux favoris
+                bookmarkedThemes.push(themeId);
+                icon.className = 'fas fa-bookmark';
+                showNotification('Ajouté aux favoris', 'success');
+            }
+            
+            localStorage.setItem('bookmarked-themes', JSON.stringify(bookmarkedThemes));
+        }
+
+        function bookmarkThemes() {
+            showNotification(`${bookmarkedThemes.length} article(s) en favoris`, 'info');
+            // Ici, redirection vers la page des favoris
+        }
+
+        // Ouverture d'articles
+        function openArticle(articleId) {
+            showNotification(`Ouverture de l'article ${articleId}...`, 'info');
+            // Ici, redirection vers la page de détail de l'article
+        }
+
+        // Newsletter
+        function subscribeNewsletter() {
+            const email = document.getElementById('newsletter-email').value;
+            
+            if (!email) {
+                showNotification('Veuillez saisir votre adresse email', 'error');
+                return;
+            }
+            
+            if (!isValidEmail(email)) {
+                showNotification('Adresse email invalide', 'error');
+                return;
+            }
+            
+            showNotification('Inscription à la newsletter réussie !', 'success');
+            document.getElementById('newsletter-email').value = '';
+        }
+
+        function isValidEmail(email) {
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return emailRegex.test(email);
+        }
+
+        // Fonctions utilitaires
+        function goBack() {
+            window.history.back();
+        }
+
+        function showMenu() {
+            showNotification('Menu en cours de développement', 'info');
+        }
+
+        function showNotification(message, type) {
+            console.log(`${type}: ${message}`);
+            // Ici, vous pourriez intégrer un système de notification plus sophistiqué
+        }
+
+        // Initialisation
+        document.addEventListener('DOMContentLoaded', function() {
+            // Restaurer les favoris
+            bookmarkedThemes.forEach(themeId => {
+                const theme = document.querySelector(`[onclick="toggleBookmark(event, '${themeId}')"]`);
+                if (theme) {
+                    theme.querySelector('i').className = 'fas fa-bookmark';
+                }
+            });
+
+            // Gestion de la recherche en temps réel
+            document.getElementById('theme-search').addEventListener('input', filterThemes);
+        });
+    </script>
+</body>
+</html>
+

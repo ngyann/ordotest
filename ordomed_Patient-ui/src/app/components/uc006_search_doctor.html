@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="OrDoMed - Recherche de Médecins">
+    <meta name="author" content="OrDoMed Team">
+    <title>OrDoMed - Recherche de Médecins</title>
+    
+    <!-- CSS Global -->
+    <link rel="stylesheet" href="../../../assets/css/global.css">
+    
+    <!-- CSS Spécifique à la page -->
+    <link rel="stylesheet" href="uc006_search_doctor.css">
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="../../../assets/images/favicon.ico">
+    
+    <!-- Meta tags pour PWA -->
+    <meta name="theme-color" content="#007BFF">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+</head>
+<body>
+    <!-- Header Navigation -->
+    <header class="navbar" id="main-header">
+        <div class="container">
+            <nav class="d-flex justify-between align-center">
+                <div class="nav-left d-flex align-center gap-md">
+                    <button class="btn-icon" onclick="goBack()">
+                        <i class="fas fa-arrow-left"></i>
+                    </button>
+                    <div class="navbar-brand">
+                        <i class="fas fa-heartbeat"></i>
+                        OrDoMed
+                    </div>
+                </div>
+                <div class="nav-actions d-flex align-center gap-sm">
+                    <button class="btn-icon" onclick="showFavorites()">
+                        <i class="fas fa-heart"></i>
+                    </button>
+                    <button class="btn-icon" onclick="showMap()">
+                        <i class="fas fa-map-marker-alt"></i>
+                    </button>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Contenu principal -->
+    <main class="main-content" id="main-content">
+        <div class="container">
+            <!-- En-tête de recherche -->
+            <section class="search-header">
+                <h1 class="page-title">
+                    <i class="fas fa-user-md"></i>
+                    Trouver un médecin
+                </h1>
+                <p class="page-subtitle">Recherchez et prenez rendez-vous avec des professionnels de santé près de chez vous</p>
+            </section>
+
+            <!-- Barre de recherche principale -->
+            <section class="search-section">
+                <form class="search-form" onsubmit="performSearch(event)">
+                    <div class="search-input-container">
+                        <div class="search-field">
+                            <i class="fas fa-search search-icon"></i>
+                            <input 
+                                type="text" 
+                                id="search-query" 
+                                name="query" 
+                                class="search-input" 
+                                placeholder="Nom du médecin, spécialité..."
+                                autocomplete="off"
+                            >
+                            <button type="button" class="clear-search" onclick="clearSearch()" style="display: none;">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                        
+                        <div class="location-field">
+                            <i class="fas fa-map-marker-alt location-icon"></i>
+                            <input 
+                                type="text" 
+                                id="location-query" 
+                                name="location" 
+                                class="location-input" 
+                                placeholder="Ville, code postal..."
+                                value="Paris, 75001"
+                            >
+                            <button type="button" class="locate-me" onclick="getCurrentLocation()">
+                                <i class="fas fa-crosshairs"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary search-btn">
+                        <i class="fas fa-search"></i>
+                        Rechercher
+                    </button>
+                </form>
+            </section>
+
+            <!-- Filtres de recherche -->
+            <section class="filters-section">
+                <div class="filters-header">
+                    <h3 class="filters-title">
+                        <i class="fas fa-filter"></i>
+                        Filtres
+                    </h3>
+                    <button class="btn btn-ghost btn-sm" onclick="resetFilters()">
+                        <i class="fas fa-undo"></i>
+                        Réinitialiser
+                    </button>
+                </div>
+                
+                <div class="filters-container">
+                    <!-- Filtre spécialité -->
+                    <div class="filter-group">
+                        <label for="specialty-filter" class="filter-label">
+                            <i class="fas fa-stethoscope"></i>
+                            Spécialité
+                        </label>
+                        <select id="specialty-filter" name="specialty" class="filter-select" onchange="applyFilters()">
+                            <option value="">Toutes les spécialités</option>
+                            <option value="generaliste">Médecin généraliste</option>
+                            <option value="cardiologue">Cardiologue</option>
+                            <option value="dermatologue">Dermatologue</option>
+                            <option value="gynecologie">Gynécologue</option>
+                            <option value="pediatre">Pédiatre</option>
+                            <option value="ophtalmologue">Ophtalmologue</option>
+                            <option value="dentiste">Dentiste</option>
+                            <option value="psychiatre">Psychiatre</option>
+                            <option value="orthopediste">Orthopédiste</option>
+                            <option value="neurologue">Neurologue</option>
+                        </select>
+                    </div>
+                    
+                    <!-- Filtre distance -->
+                    <div class="filter-group">
+                        <label for="distance-filter" class="filter-label">
+                            <i class="fas fa-route"></i>
+                            Distance
+                        </label>
+                        <select id="distance-filter" name="distance" class="filter-select" onchange="applyFilters()">
+                            <option value="5">5 km</option>
+                            <option value="10" selected>10 km</option>
+                            <option value="25">25 km</option>
+                            <option value="50">50 km</option>
+                            <option value="100">100 km</option>
+                        </select>
+                    </div>
+                    
+                    <!-- Filtre disponibilité -->
+                    <div class="filter-group">
+                        <label for="availability-filter" class="filter-label">
+                            <i class="fas fa-calendar-check"></i>
+                            Disponibilité
+                        </label>
+                        <select id="availability-filter" name="availability" class="filter-select" onchange="applyFilters()">
+                            <option value="">Toutes</option>
+                            <option value="today">Aujourd'hui</option>
+                            <option value="week">Cette semaine</option>
+                            <option value="month">Ce mois</option>
+                        </select>
+                    </div>
+                    
+                    <!-- Filtre note -->
+                    <div class="filter-group">
+                        <label for="rating-filter" class="filter-label">
+                            <i class="fas fa-star"></i>
+                            Note minimum
+                        </label>
+                        <select id="rating-filter" name="rating" class="filter-select" onchange="applyFilters()">
+                            <option value="">Toutes</option>
+                            <option value="3">3 étoiles et +</option>
+                            <option value="4">4 étoiles et +</option>
+                            <option value="4.5">4.5 étoiles et +</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <!-- Filtres rapides -->
+                <div class="quick-filters">
+                    <button class="quick-filter-btn" onclick="toggleQuickFilter(this, 'teleconsultation')">
+                        <i class="fas fa-video"></i>
+                        Téléconsultation
+                    </button>
+                    <button class="quick-filter-btn" onclick="toggleQuickFilter(this, 'urgence')">
+                        <i class="fas fa-clock"></i>
+                        Urgence
+                    </button>
+                    <button class="quick-filter-btn" onclick="toggleQuickFilter(this, 'conventionné')">
+                        <i class="fas fa-euro-sign"></i>
+                        Conventionné
+                    </button>
+                    <button class="quick-filter-btn" onclick="toggleQuickFilter(this, 'parking')">
+                        <i class="fas fa-parking"></i>
+                        Parking
+                    </button>
+                </div>
+            </section>
+
+            <!-- Résultats de recherche -->
+            <section class="results-section">
+                <div class="results-header">
+                    <div class="results-info">
+                        <h3 class="results-title">
+                            <span id="results-count">24</span> médecins trouvés
+                        </h3>
+                        <p class="results-location">près de <strong>Paris, 75001</strong></p>
+                    </div>
+                    
+                    <div class="sort-options">
+                        <label for="sort-select" class="sort-label">Trier par :</label>
+                        <select id="sort-select" name="sort" class="sort-select" onchange="sortResults()">
+                            <option value="distance">Distance</option>
+                            <option value="rating">Note</option>
+                            <option value="availability">Disponibilité</option>
+                            <option value="name">Nom</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <!-- Liste des médecins -->
+                <div class="doctors-list" id="doctors-list">
+                    <!-- Médecin 1 -->
+                    <div class="doctor-card" onclick="viewDoctorProfile('dr-martin')">
+                        <div class="doctor-photo">
+                            <img src="https://via.placeholder.com/80x80/007BFF/FFFFFF?text=DM" alt="Dr. Martin">
+                            <div class="availability-indicator available"></div>
+                        </div>
+                        
+                        <div class="doctor-info">
+                            <div class="doctor-header">
+                                <h4 class="doctor-name">Dr. Pierre Martin</h4>
+                                <button class="favorite-btn" onclick="toggleFavorite(event, 'dr-martin')">
+                                    <i class="far fa-heart"></i>
+                                </button>
+                            </div>
+                            
+                            <p class="doctor-specialty">
+                                <i class="fas fa-stethoscope"></i>
+                                Médecin généraliste
+                            </p>
+                            
+                            <div class="doctor-rating">
+                                <div class="stars">
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                </div>
+                                <span class="rating-value">4.8</span>
+                                <span class="rating-count">(127 avis)</span>
+                            </div>
+                            
+                            <div class="doctor-location">
+                                <i class="fas fa-map-marker-alt"></i>
+                                <span>15 Rue de la Paix, 75001 Paris</span>
+                                <span class="distance">0.8 km</span>
+                            </div>
+                            
+                            <div class="doctor-availability">
+                                <i class="fas fa-calendar-check"></i>
+                                <span class="next-slot">Prochain créneau : <strong>Aujourd'hui 14h30</strong></span>
+                            </div>
+                            
+                            <div class="doctor-features">
+                                <span class="feature-tag">
+                                    <i class="fas fa-video"></i>
+                                    Téléconsultation
+                                </span>
+                                <span class="feature-tag">
+                                    <i class="fas fa-euro-sign"></i>
+                                    Conventionné
+                                </span>
+                            </div>
+                        </div>
+                        
+                        <div class="doctor-actions">
+                            <button class="btn btn-outline btn-sm" onclick="callDoctor(event, '+33123456789')">
+                                <i class="fas fa-phone"></i>
+                            </button>
+                            <button class="btn btn-primary btn-sm" onclick="bookAppointment(event, 'dr-martin')">
+                                <i class="fas fa-calendar-plus"></i>
+                                RDV
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Médecin 2 -->
+                    <div class="doctor-card" onclick="viewDoctorProfile('dr-dubois')">
+                        <div class="doctor-photo">
+                            <img src="https://via.placeholder.com/80x80/28A745/FFFFFF?text=DD" alt="Dr. Dubois">
+                            <div class="availability-indicator busy"></div>
+                        </div>
+                        
+                        <div class="doctor-info">
+                            <div class="doctor-header">
+                                <h4 class="doctor-name">Dr. Marie Dubois</h4>
+                                <button class="favorite-btn active" onclick="toggleFavorite(event, 'dr-dubois')">
+                                    <i class="fas fa-heart"></i>
+                                </button>
+                            </div>
+                            
+                            <p class="doctor-specialty">
+                                <i class="fas fa-heart"></i>
+                                Cardiologue
+                            </p>
+                            
+                            <div class="doctor-rating">
+                                <div class="stars">
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="far fa-star"></i>
+                                </div>
+                                <span class="rating-value">4.6</span>
+                                <span class="rating-count">(89 avis)</span>
+                            </div>
+                            
+                            <div class="doctor-location">
+                                <i class="fas fa-map-marker-alt"></i>
+                                <span>42 Avenue des Champs-Élysées, 75008 Paris</span>
+                                <span class="distance">2.1 km</span>
+                            </div>
+                            
+                            <div class="doctor-availability">
+                                <i class="fas fa-calendar-check"></i>
+                                <span class="next-slot">Prochain créneau : <strong>Demain 9h00</strong></span>
+                            </div>
+                            
+                            <div class="doctor-features">
+                                <span class="feature-tag">
+                                    <i class="fas fa-parking"></i>
+                                    Parking
+                                </span>
+                                <span class="feature-tag">
+                                    <i class="fas fa-euro-sign"></i>
+                                    Conventionné
+                                </span>
+                            </div>
+                        </div>
+                        
+                        <div class="doctor-actions">
+                            <button class="btn btn-outline btn-sm" onclick="callDoctor(event, '+33123456790')">
+                                <i class="fas fa-phone"></i>
+                            </button>
+                            <button class="btn btn-primary btn-sm" onclick="bookAppointment(event, 'dr-dubois')">
+                                <i class="fas fa-calendar-plus"></i>
+                                RDV
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Médecin 3 -->
+                    <div class="doctor-card" onclick="viewDoctorProfile('dr-bernard')">
+                        <div class="doctor-photo">
+                            <img src="https://via.placeholder.com/80x80/FFC107/000000?text=DB" alt="Dr. Bernard">
+                            <div class="availability-indicator unavailable"></div>
+                        </div>
+                        
+                        <div class="doctor-info">
+                            <div class="doctor-header">
+                                <h4 class="doctor-name">Dr. Jean Bernard</h4>
+                                <button class="favorite-btn" onclick="toggleFavorite(event, 'dr-bernard')">
+                                    <i class="far fa-heart"></i>
+                                </button>
+                            </div>
+                            
+                            <p class="doctor-specialty">
+                                <i class="fas fa-eye"></i>
+                                Ophtalmologue
+                            </p>
+                            
+                            <div class="doctor-rating">
+                                <div class="stars">
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star-half-alt"></i>
+                                </div>
+                                <span class="rating-value">4.7</span>
+                                <span class="rating-count">(203 avis)</span>
+                            </div>
+                            
+                            <div class="doctor-location">
+                                <i class="fas fa-map-marker-alt"></i>
+                                <span>8 Boulevard Saint-Germain, 75005 Paris</span>
+                                <span class="distance">3.5 km</span>
+                            </div>
+                            
+                            <div class="doctor-availability">
+                                <i class="fas fa-calendar-times"></i>
+                                <span class="next-slot">Prochain créneau : <strong>Lundi 10h15</strong></span>
+                            </div>
+                            
+                            <div class="doctor-features">
+                                <span class="feature-tag">
+                                    <i class="fas fa-video"></i>
+                                    Téléconsultation
+                                </span>
+                                <span class="feature-tag">
+                                    <i class="fas fa-wheelchair"></i>
+                                    Accessible PMR
+                                </span>
+                            </div>
+                        </div>
+                        
+                        <div class="doctor-actions">
+                            <button class="btn btn-outline btn-sm" onclick="callDoctor(event, '+33123456791')">
+                                <i class="fas fa-phone"></i>
+                            </button>
+                            <button class="btn btn-primary btn-sm" onclick="bookAppointment(event, 'dr-bernard')">
+                                <i class="fas fa-calendar-plus"></i>
+                                RDV
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Bouton charger plus -->
+                <div class="load-more-container">
+                    <button class="btn btn-outline btn-lg" onclick="loadMoreResults()">
+                        <i class="fas fa-plus"></i>
+                        Charger plus de résultats
+                    </button>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Scripts JavaScript -->
+    <script>
+        // Variables globales
+        let currentFilters = {
+            specialty: '',
+            distance: '10',
+            availability: '',
+            rating: '',
+            quickFilters: []
+        };
+        
+        let currentSort = 'distance';
+        let favorites = ['dr-dubois']; // Simulation des favoris
+
+        // Gestion de la recherche
+        function performSearch(event) {
+            event.preventDefault();
+            const query = document.getElementById('search-query').value;
+            const location = document.getElementById('location-query').value;
+            
+            showNotification(`Recherche de "${query}" près de "${location}"`, 'info');
+            
+            // Simulation de recherche
+            setTimeout(() => {
+                updateResultsCount(Math.floor(Math.random() * 50) + 10);
+                showNotification('Résultats mis à jour', 'success');
+            }, 1000);
+        }
+
+        function clearSearch() {
+            document.getElementById('search-query').value = '';
+            document.querySelector('.clear-search').style.display = 'none';
+            performSearch(new Event('submit'));
+        }
+
+        function getCurrentLocation() {
+            if (navigator.geolocation) {
+                showNotification('Localisation en cours...', 'info');
+                navigator.geolocation.getCurrentPosition(
+                    function(position) {
+                        // Simulation de géocodage inverse
+                        document.getElementById('location-query').value = 'Ma position actuelle';
+                        showNotification('Position détectée', 'success');
+                        performSearch(new Event('submit'));
+                    },
+                    function(error) {
+                        showNotification('Impossible de détecter votre position', 'error');
+                    }
+                );
+            } else {
+                showNotification('Géolocalisation non supportée', 'error');
+            }
+        }
+
+        // Gestion des filtres
+        function applyFilters() {
+            currentFilters.specialty = document.getElementById('specialty-filter').value;
+            currentFilters.distance = document.getElementById('distance-filter').value;
+            currentFilters.availability = document.getElementById('availability-filter').value;
+            currentFilters.rating = document.getElementById('rating-filter').value;
+            
+            showNotification('Filtres appliqués', 'info');
+            updateResultsCount(Math.floor(Math.random() * 30) + 5);
+        }
+
+        function resetFilters() {
+            document.getElementById('specialty-filter').value = '';
+            document.getElementById('distance-filter').value = '10';
+            document.getElementById('availability-filter').value = '';
+            document.getElementById('rating-filter').value = '';
+            
+            // Réinitialiser les filtres rapides
+            document.querySelectorAll('.quick-filter-btn.active').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            currentFilters = {
+                specialty: '',
+                distance: '10',
+                availability: '',
+                rating: '',
+                quickFilters: []
+            };
+            
+            showNotification('Filtres réinitialisés', 'info');
+            updateResultsCount(24);
+        }
+
+        function toggleQuickFilter(button, filter) {
+            button.classList.toggle('active');
+            
+            if (button.classList.contains('active')) {
+                if (!currentFilters.quickFilters.includes(filter)) {
+                    currentFilters.quickFilters.push(filter);
+                }
+            } else {
+                currentFilters.quickFilters = currentFilters.quickFilters.filter(f => f !== filter);
+            }
+            
+            applyFilters();
+        }
+
+        // Gestion du tri
+        function sortResults() {
+            currentSort = document.getElementById('sort-select').value;
+            showNotification(`Tri par ${currentSort}`, 'info');
+            
+            // Simulation du tri
+            const doctorsList = document.getElementById('doctors-list');
+            const cards = Array.from(doctorsList.children);
+            
+            // Simulation d'un tri aléatoire pour la démo
+            cards.sort(() => Math.random() - 0.5);
+            
+            cards.forEach(card => doctorsList.appendChild(card));
+        }
+
+        // Gestion des favoris
+        function toggleFavorite(event, doctorId) {
+            event.stopPropagation();
+            const button = event.currentTarget;
+            const icon = button.querySelector('i');
+            
+            if (favorites.includes(doctorId)) {
+                favorites = favorites.filter(id => id !== doctorId);
+                icon.className = 'far fa-heart';
+                button.classList.remove('active');
+                showNotification('Retiré des favoris', 'info');
+            } else {
+                favorites.push(doctorId);
+                icon.className = 'fas fa-heart';
+                button.classList.add('active');
+                showNotification('Ajouté aux favoris', 'success');
+            }
+        }
+
+        // Actions sur les médecins
+        function viewDoctorProfile(doctorId) {
+            showNotification(`Affichage du profil de ${doctorId}`, 'info');
+            // Ici, redirection vers la page de profil du médecin
+        }
+
+        function callDoctor(event, phoneNumber) {
+            event.stopPropagation();
+            if (confirm(`Appeler le ${phoneNumber} ?`)) {
+                window.location.href = `tel:${phoneNumber}`;
+            }
+        }
+
+        function bookAppointment(event, doctorId) {
+            event.stopPropagation();
+            showNotification(`Prise de rendez-vous avec ${doctorId}`, 'info');
+            // Ici, redirection vers la page de prise de rendez-vous
+        }
+
+        // Fonctions utilitaires
+        function updateResultsCount(count) {
+            document.getElementById('results-count').textContent = count;
+        }
+
+        function loadMoreResults() {
+            showNotification('Chargement de plus de résultats...', 'info');
+            
+            // Simulation du chargement
+            setTimeout(() => {
+                const currentCount = parseInt(document.getElementById('results-count').textContent);
+                updateResultsCount(currentCount + 10);
+                showNotification('Nouveaux résultats chargés', 'success');
+            }, 1500);
+        }
+
+        function showFavorites() {
+            showNotification(`${favorites.length} médecins en favoris`, 'info');
+        }
+
+        function showMap() {
+            showNotification('Affichage de la carte', 'info');
+            // Ici, redirection vers la vue carte
+        }
+
+        function goBack() {
+            window.history.back();
+        }
+
+        function showNotification(message, type) {
+            console.log(`${type}: ${message}`);
+            // Ici, vous pourriez intégrer un système de notification plus sophistiqué
+        }
+
+        // Gestion de la barre de recherche
+        document.getElementById('search-query').addEventListener('input', function(e) {
+            const clearBtn = document.querySelector('.clear-search');
+            if (e.target.value.length > 0) {
+                clearBtn.style.display = 'block';
+            } else {
+                clearBtn.style.display = 'none';
+            }
+        });
+
+        // Initialisation
+        document.addEventListener('DOMContentLoaded', function() {
+            // Marquer les favoris existants
+            favorites.forEach(doctorId => {
+                const favoriteBtn = document.querySelector(`[onclick*="${doctorId}"]`);
+                if (favoriteBtn && favoriteBtn.classList.contains('favorite-btn')) {
+                    favoriteBtn.classList.add('active');
+                    favoriteBtn.querySelector('i').className = 'fas fa-heart';
+                }
+            });
+        });
+    </script>
+</body>
+</html>
+

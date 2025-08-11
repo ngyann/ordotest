@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactions médicamenteuses - OrdoMed</title>
+    <link rel="stylesheet" href="../css/variables.css">
+    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <link rel="stylesheet" href="../css/layout.css">
+    <style>
+        /* Styles spécifiques aux interactions */
+        .interactions-header {
+            background: linear-gradient(135deg, var(--soft-red), #c0392b);
+            color: var(--pure-white);
+            border-radius: var(--border-radius);
+            padding: var(--spacing-xl);
+            margin-bottom: var(--spacing-xl);
+            text-align: center;
+        }
+        
+        .checker-section {
+            background: var(--pure-white);
+            border-radius: var(--border-radius);
+            padding: var(--spacing-lg);
+            box-shadow: var(--shadow-small);
+            margin-bottom: var(--spacing-xl);
+        }
+        
+        .medication-input-grid {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: var(--spacing-md);
+            margin-bottom: var(--spacing-md);
+        }
+        
+        .medication-list {
+            background: var(--light-gray);
+            border-radius: var(--border-radius);
+            padding: var(--spacing-md);
+            min-height: 120px;
+            border: 2px dashed var(--border-gray);
+        }
+        
+        .medication-item {
+            background: var(--pure-white);
+            border-radius: var(--border-radius-small);
+            padding: var(--spacing-sm);
+            margin-bottom: var(--spacing-sm);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--shadow-small);
+        }
+        
+        .medication-item:last-child {
+            margin-bottom: 0;
+        }
+        
+        .medication-info {
+            flex: 1;
+        }
+        
+        .medication-name {
+            font-weight: 600;
+            color: var(--dark-gray);
+            margin-bottom: var(--spacing-xs);
+        }
+        
+        .medication-details {
+            font-size: var(--font-size-small);
+            color: var(--text-gray);
+        }
+        
+        .remove-medication {
+            background: var(--soft-red);
+            color: var(--pure-white);
+            border: none;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            cursor: pointer;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .interactions-results {
+            background: var(--pure-white);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-small);
+            margin-bottom: var(--spacing-xl);
+        }
+        
+        .results-header {
+            background: var(--light-gray);
+            padding: var(--spacing-lg);
+            border-radius: var(--border-radius) var(--border-radius) 0 0;
+            border-bottom: 1px solid var(--border-gray);
+        }
+        
+        .results-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: var(--spacing-lg);
+            margin-top: var(--spacing-md);
+        }
+        
+        .summary-item {
+            text-align: center;
+        }
+        
+        .summary-value {
+            font-size: var(--font-size-h2);
+            font-weight: 700;
+            margin-bottom: var(--spacing-xs);
+        }
+        
+        .summary-value.critical {
+            color: var(--soft-red);
+        }
+        
+        .summary-value.major {
+            color: var(--warning);
+        }
+        
+        .summary-value.moderate {
+            color: var(--primary-blue);
+        }
+        
+        .summary-value.minor {
+            color: var(--mint-green);
+        }
+        
+        .summary-label {
+            font-size: var(--font-size-small);
+            color: var(--text-gray);
+        }
+        
+        .interaction-card {
+            border-left: 4px solid var(--border-gray);
+            margin-bottom: var(--spacing-md);
+            background: var(--pure-white);
+        }
+        
+        .interaction-card.critical {
+            border-left-color: var(--soft-red);
+            background: rgba(231, 76, 60, 0.02);
+        }
+        
+        .interaction-card.major {
+            border-left-color: var(--warning);
+            background: rgba(243, 156, 18, 0.02);
+        }
+        
+        .interaction-card.moderate {
+            border-left-color: var(--primary-blue);
+            background: rgba(0, 82, 204, 0.02);
+        }
+        
+        .interaction-card.minor {
+            border-left-color: var(--mint-green);
+            background: rgba(26, 188, 156, 0.02);
+        }
+        
+        .interaction-content {
+            padding: var(--spacing-lg);
+        }
+        
+        .interaction-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: var(--spacing-md);
+        }
+        
+        .interaction-drugs {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            flex: 1;
+        }
+        
+        .drug-name {
+            background: var(--primary-blue);
+            color: var(--pure-white);
+            padding: var(--spacing-xs) var(--spacing-sm);
+            border-radius: var(--border-radius-small);
+            font-weight: 600;
+            font-size: var(--font-size-small);
+        }
+        
+        .interaction-icon {
+            font-size: 20px;
+            color: var(--text-gray);
+        }
+        
+        .severity-badge {
+            padding: var(--spacing-xs) var(--spacing-sm);
+            border-radius: var(--border-radius-small);
+            font-size: 10px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .severity-critical {
+            background: var(--soft-red);
+            color: var(--pure-white);
+        }
+        
+        .severity-major {
+            background: var(--warning);
+            color: var(--pure-white);
+        }
+        
+        .severity-moderate {
+            background: var(--primary-blue);
+            color: var(--pure-white);
+        }
+        
+        .severity-minor {
+            background: var(--mint-green);
+            color: var(--pure-white);
+        }
+        
+        .interaction-description {
+            color: var(--dark-gray);
+            line-height: 1.6;
+            margin-bottom: var(--spacing-md);
+        }
+        
+        .interaction-details {
+            background: var(--light-gray);
+            border-radius: var(--border-radius-small);
+            padding: var(--spacing-md);
+            margin-bottom: var(--spacing-md);
+        }
+        
+        .detail-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: var(--spacing-md);
+        }
+        
+        .detail-item {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-xs);
+        }
+        
+        .detail-label {
+            font-weight: 600;
+            color: var(--dark-gray);
+            font-size: var(--font-size-small);
+        }
+        
+        .detail-value {
+            color: var(--text-gray);
+            font-size: var(--font-size-small);
+        }
+        
+        .recommendations-box {
+            background: rgba(26, 188, 156, 0.1);
+            border: 1px solid var(--mint-green);
+            border-radius: var(--border-radius-small);
+            padding: var(--spacing-md);
+            margin-bottom: var(--spacing-md);
+        }
+        
+        .recommendations-title {
+            font-weight: 600;
+            color: var(--mint-green);
+            margin-bottom: var(--spacing-sm);
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-xs);
+        }
+        
+        .recommendations-list {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .recommendation-item {
+            padding: var(--spacing-xs) 0;
+            color: var(--dark-gray);
+            font-size: var(--font-size-small);
+            display: flex;
+            align-items: flex-start;
+            gap: var(--spacing-xs);
+        }
+        
+        .interaction-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: var(--spacing-md);
+        }
+        
+        .actions-left {
+            display: flex;
+            gap: var(--spacing-sm);
+        }
+        
+        .actions-right {
+            display: flex;
+            gap: var(--spacing-sm);
+        }
+        
+        .database-info {
+            background: var(--pure-white);
+            border-radius: var(--border-radius);
+            padding: var(--spacing-lg);
+            box-shadow: var(--shadow-small);
+            margin-bottom: var(--spacing-xl);
+        }
+        
+        .database-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: var(--spacing-lg);
+        }
+        
+        .database-stat {
+            text-align: center;
+            padding: var(--spacing-md);
+            border: 1px solid var(--border-gray);
+            border-radius: var(--border-radius);
+        }
+        
+        .stat-icon {
+            font-size: 32px;
+            margin-bottom: var(--spacing-sm);
+        }
+        
+        .stat-number {
+            font-size: var(--font-size-h3);
+            font-weight: 700;
+            color: var(--dark-gray);
+            margin-bottom: var(--spacing-xs);
+        }
+        
+        .stat-description {
+            font-size: var(--font-size-small);
+            color: var(--text-gray);
+        }
+        
+        .empty-state-interactions {
+            text-align: center;
+            padding: var(--spacing-xxl);
+            color: var(--text-gray);
+        }
+        
+        .empty-icon-large {
+            font-size: 64px;
+            margin-bottom: var(--spacing-lg);
+            opacity: 0.5;
+        }
+        
+        @media (max-width: 768px) {
+            .medication-input-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .interaction-header {
+                flex-direction: column;
+                gap: var(--spacing-sm);
+            }
+            
+            .interaction-drugs {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .interaction-actions {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .actions-left,
+            .actions-right {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-layout">
+        <!-- Sidebar -->
+        <nav class="sidebar">
+            <div class="sidebar-header">
+                <h2 class="logo">
+                    <div class="logo-icon">🏥</div>
+                    <span class="logo-text">OrdoMed</span>
+                </h2>
+            </div>
+            
+            <div class="sidebar-nav">
+                <div class="nav-section">
+                    <div class="nav-section-title">Principal</div>
+                    <a href="dashboard.html" class="nav-item">
+                        <span class="nav-item-icon">📊</span>
+                        <span class="nav-item-text">Tableau de bord</span>
+                    </a>
+                    <a href="patients.html" class="nav-item">
+                        <span class="nav-item-icon">👥</span>
+                        <span class="nav-item-text">Patients</span>
+                    </a>
+                    <a href="prescriptions.html" class="nav-item">
+                        <span class="nav-item-icon">📝</span>
+                        <span class="nav-item-text">Prescriptions</span>
+                    </a>
+                </div>
+                
+                <div class="nav-section">
+                    <div class="nav-section-title">Outils IA</div>
+                    <a href="recommendations.html" class="nav-item">
+                        <span class="nav-item-icon">🤖</span>
+                        <span class="nav-item-text">Recommandations</span>
+                    </a>
+                    <a href="interactions.html" class="nav-item active">
+                        <span class="nav-item-icon">⚠️</span>
+                        <span class="nav-item-text">Interactions</span>
+                    </a>
+                </div>
+                
+                <div class="nav-section">
+                    <div class="nav-section-title">Historique</div>
+                    <a href="history.html" class="nav-item">
+                        <span class="nav-item-icon">📚</span>
+                        <span class="nav-item-text">Historique médical</span>
+                    </a>
+                    <a href="notifications.html" class="nav-item">
+                        <span class="nav-item-icon">🔔</span>
+                        <span class="nav-item-text">Notifications</span>
+                    </a>
+                </div>
+                
+                <div class="nav-section">
+                    <div class="nav-section-title">Paramètres</div>
+                    <a href="settings.html" class="nav-item">
+                        <span class="nav-item-icon">⚙️</span>
+                        <span class="nav-item-text">Paramètres</span>
+                    </a>
+                    <a href="admin.html" class="nav-item">
+                        <span class="nav-item-icon">🛡️</span>
+                        <span class="nav-item-text">Administration</span>
+                    </a>
+                </div>
+            </div>
+        </nav>
+        
+        <!-- Contenu principal -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="header">
+                <div class="header-left">
+                    <button class="mobile-menu-toggle" onclick="OrdoMed.sidebar.toggle()">☰</button>
+                    <h1 class="header-title">Interactions médicamenteuses</h1>
+                </div>
+                
+                <div class="header-right">
+                    <div class="header-search">
+                        <input type="text" placeholder="Rechercher un médicament...">
+                        <span class="header-search-icon">🔍</span>
+                    </div>
+                    
+                    <div class="header-notifications" onclick="window.location.href='notifications.html'">
+                        <span style="font-size: 20px;">🔔</span>
+                        <span class="notification-badge">3</span>
+                    </div>
+                    
+                    <div class="user-menu">
+                        <div class="user-avatar" onclick="window.location.href='settings.html'">
+                            DM
+                        </div>
+                    </div>
+                </div>
+            </header>
+            
+            <!-- Contenu de la page -->
+            <div class="page-content">
+                <!-- En-tête -->
+                <div class="interactions-header">
+                    <h1 style="margin-bottom: var(--spacing-sm);">⚠️ Détecteur d'interactions</h1>
+                    <p style="font-size: var(--font-size-large); opacity: 0.9;">
+                        Vérification automatique des interactions médicamenteuses en temps réel
+                    </p>
+                </div>
+                
+                <!-- Vérificateur d'interactions -->
+                <div class="checker-section">
+                    <h3 style="margin-bottom: var(--spacing-lg); color: var(--dark-gray);">Ajouter des médicaments</h3>
+                    
+                    <div class="medication-input-grid">
+                        <div class="form-group">
+                            <input type="text" 
+                                   class="form-input" 
+                                   id="medicationInput" 
+                                   placeholder="Tapez le nom d'un médicament..."
+                                   onkeypress="handleMedicationInput(event)">
+                        </div>
+                        <button class="btn btn-primary" onclick="addMedication()">
+                            <span>➕</span>
+                            Ajouter
+                        </button>
+                    </div>
+                    
+                    <div class="medication-list" id="medicationList">
+                        <p style="text-align: center; color: var(--text-gray); margin: 0;">
+                            Ajoutez des médicaments pour vérifier les interactions
+                        </p>
+                    </div>
+                    
+                    <div style="margin-top: var(--spacing-md); text-align: center;">
+                        <button class="btn btn-success btn-large" onclick="checkInteractions()" id="checkButton" disabled>
+                            <span>🔍</span>
+                            Vérifier les interactions
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Résultats des interactions -->
+                <div class="interactions-results" id="interactionsResults" style="display: none;">
+                    <div class="results-header">
+                        <h3 style="margin: 0; color: var(--dark-gray);">Résultats de l'analyse</h3>
+                        
+                        <div class="results-summary">
+                            <div class="summary-item">
+                                <div class="summary-value critical" id="criticalCount">0</div>
+                                <div class="summary-label">Critiques</div>
+                            </div>
+                            <div class="summary-item">
+                                <div class="summary-value major" id="majorCount">0</div>
+                                <div class="summary-label">Majeures</div>
+                            </div>
+                            <div class="summary-item">
+                                <div class="summary-value moderate" id="moderateCount">0</div>
+                                <div class="summary-label">Modérées</div>
+                            </div>
+                            <div class="summary-item">
+                                <div class="summary-value minor" id="minorCount">0</div>
+                                <div class="summary-label">Mineures</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div id="interactionsList" style="padding: var(--spacing-lg);">
+                        <!-- Les interactions seront ajoutées ici dynamiquement -->
+                    </div>
+                </div>
+                
+                <!-- Informations sur la base de données -->
+                <div class="database-info">
+                    <h3 style="margin-bottom: var(--spacing-lg); color: var(--dark-gray); text-align: center;">
+                        Base de données médicamenteuses
+                    </h3>
+                    
+                    <div class="database-stats">
+                        <div class="database-stat">
+                            <div class="stat-icon">💊</div>
+                            <div class="stat-number">47,892</div>
+                            <div class="stat-description">Médicaments référencés</div>
+                        </div>
+                        
+                        <div class="database-stat">
+                            <div class="stat-icon">⚠️</div>
+                            <div class="stat-number">156,743</div>
+                            <div class="stat-description">Interactions documentées</div>
+                        </div>
+                        
+                        <div class="database-stat">
+                            <div class="stat-icon">🔬</div>
+                            <div class="stat-number">2,847</div>
+                            <div class="stat-description">Études cliniques</div>
+                        </div>
+                        
+                        <div class="database-stat">
+                            <div class="stat-icon">📅</div>
+                            <div class="stat-number">21/07/2024</div>
+                            <div class="stat-description">Dernière mise à jour</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <!-- Overlay mobile -->
+    <div class="mobile-overlay"></div>
+    
+    <script src="../js/main.js"></script>
+    <script>
+        // Scripts spécifiques aux interactions
+        let medications = [];
+        
+        // Base de données simulée d'interactions
+        const interactionsDB = {
+            'warfarine+aspirine': {
+                severity: 'critical',
+                description: 'Augmentation significative du risque hémorragique. L\'association de ces deux anticoagulants peut provoquer des saignements graves.',
+                mechanism: 'Potentialisation de l\'effet anticoagulant',
+                onset: 'Rapide (quelques heures)',
+                documentation: 'Excellente (Grade A)',
+                frequency: 'Très fréquente (>10%)',
+                recommendations: [
+                    'Éviter l\'association si possible',
+                    'Si nécessaire, surveillance INR renforcée',
+                    'Réduire les doses des deux médicaments',
+                    'Informer le patient des signes hémorragiques'
+                ]
+            },
+            'metformine+lisinopril': {
+                severity: 'moderate',
+                description: 'Risque d\'hypoglycémie modéré. Les IEC peuvent potentialiser l\'effet hypoglycémiant de la metformine.',
+                mechanism: 'Amélioration de la sensibilité à l\'insuline',
+                onset: 'Progressive (quelques jours)',
+                documentation: 'Bonne (Grade B)',
+                frequency: 'Occasionnelle (1-10%)',
+                recommendations: [
+                    'Surveillance glycémique renforcée',
+                    'Ajustement posologique si nécessaire',
+                    'Éducation du patient sur l\'hypoglycémie'
+                ]
+            },
+            'atorvastatine+azithromycine': {
+                severity: 'major',
+                description: 'Risque de rhabdomyolyse par inhibition du métabolisme de l\'atorvastatine.',
+                mechanism: 'Inhibition du CYP3A4',
+                onset: 'Retardée (quelques jours)',
+                documentation: 'Bonne (Grade B)',
+                frequency: 'Rare (<1%)',
+                recommendations: [
+                    'Surveillance des CPK',
+                    'Arrêt temporaire de la statine si possible',
+                    'Surveillance des douleurs musculaires'
+                ]
+            }
+        };
+        
+        function handleMedicationInput(event) {
+            if (event.key === 'Enter') {
+                addMedication();
+            }
+        }
+        
+        function addMedication() {
+            const input = document.getElementById('medicationInput');
+            const medicationName = input.value.trim();
+            
+            if (medicationName && !medications.includes(medicationName.toLowerCase())) {
+                medications.push(medicationName.toLowerCase());
+                input.value = '';
+                updateMedicationList();
+                updateCheckButton();
+            } else if (medications.includes(medicationName.toLowerCase())) {
+                OrdoMed.toast.show('Ce médicament est déjà dans la liste', 'warning');
+            }
+        }
+        
+        function removeMedication(index) {
+            medications.splice(index, 1);
+            updateMedicationList();
+            updateCheckButton();
+            
+            // Masquer les résultats si plus de médicaments
+            if (medications.length < 2) {
+                document.getElementById('interactionsResults').style.display = 'none';
+            }
+        }
+        
+        function updateMedicationList() {
+            const listContainer = document.getElementById('medicationList');
+            
+            if (medications.length === 0) {
+                listContainer.innerHTML = `
+                    <p style="text-align: center; color: var(--text-gray); margin: 0;">
+                        Ajoutez des médicaments pour vérifier les interactions
+                    </p>
+                `;
+            } else {
+                listContainer.innerHTML = medications.map((med, index) => `
+                    <div class="medication-item">
+                        <div class="medication-info">
+                            <div class="medication-name">${capitalizeFirst(med)}</div>
+                            <div class="medication-details">Médicament ${index + 1}</div>
+                        </div>
+                        <button class="remove-medication" onclick="removeMedication(${index})">×</button>
+                    </div>
+                `).join('');
+            }
+        }
+        
+        function updateCheckButton() {
+            const checkButton = document.getElementById('checkButton');
+            checkButton.disabled = medications.length < 2;
+        }
+        
+        function checkInteractions() {
+            if (medications.length < 2) {
+                OrdoMed.toast.show('Ajoutez au moins 2 médicaments', 'warning');
+                return;
+            }
+            
+            OrdoMed.toast.show('Vérification des interactions en cours...', 'info');
+            
+            // Simulation d'une vérification
+            setTimeout(() => {
+                const interactions = findInteractions();
+                displayResults(interactions);
+                OrdoMed.toast.show(`${interactions.length} interaction(s) trouvée(s)`, 'success');
+            }, 1500);
+        }
+        
+        function findInteractions() {
+            const interactions = [];
+            
+            // Vérifier toutes les combinaisons de médicaments
+            for (let i = 0; i < medications.length; i++) {
+                for (let j = i + 1; j < medications.length; j++) {
+                    const combo1 = `${medications[i]}+${medications[j]}`;
+                    const combo2 = `${medications[j]}+${medications[i]}`;
+                    
+                    if (interactionsDB[combo1]) {
+                        interactions.push({
+                            drug1: medications[i],
+                            drug2: medications[j],
+                            ...interactionsDB[combo1]
+                        });
+                    } else if (interactionsDB[combo2]) {
+                        interactions.push({
+                            drug1: medications[j],
+                            drug2: medications[i],
+                            ...interactionsDB[combo2]
+                        });
+                    }
+                }
+            }
+            
+            return interactions;
+        }
+        
+        function displayResults(interactions) {
+            const resultsContainer = document.getElementById('interactionsResults');
+            const interactionsList = document.getElementById('interactionsList');
+            
+            // Compter par sévérité
+            const counts = {
+                critical: interactions.filter(i => i.severity === 'critical').length,
+                major: interactions.filter(i => i.severity === 'major').length,
+                moderate: interactions.filter(i => i.severity === 'moderate').length,
+                minor: interactions.filter(i => i.severity === 'minor').length
+            };
+            
+            // Mettre à jour les compteurs
+            document.getElementById('criticalCount').textContent = counts.critical;
+            document.getElementById('majorCount').textContent = counts.major;
+            document.getElementById('moderateCount').textContent = counts.moderate;
+            document.getElementById('minorCount').textContent = counts.minor;
+            
+            // Afficher les interactions
+            if (interactions.length === 0) {
+                interactionsList.innerHTML = `
+                    <div class="empty-state-interactions">
+                        <div class="empty-icon-large">✅</div>
+                        <h3>Aucune interaction détectée</h3>
+                        <p>Les médicaments sélectionnés ne présentent pas d'interactions connues.</p>
+                    </div>
+                `;
+            } else {
+                interactionsList.innerHTML = interactions.map(interaction => `
+                    <div class="interaction-card ${interaction.severity}">
+                        <div class="interaction-content">
+                            <div class="interaction-header">
+                                <div class="interaction-drugs">
+                                    <div class="drug-name">${capitalizeFirst(interaction.drug1)}</div>
+                                    <div class="interaction-icon">⚠️</div>
+                                    <div class="drug-name">${capitalizeFirst(interaction.drug2)}</div>
+                                </div>
+                                <div class="severity-badge severity-${interaction.severity}">
+                                    ${getSeverityLabel(interaction.severity)}
+                                </div>
+                            </div>
+                            
+                            <div class="interaction-description">
+                                ${interaction.description}
+                            </div>
+                            
+                            <div class="interaction-details">
+                                <div class="detail-grid">
+                                    <div class="detail-item">
+                                        <div class="detail-label">Mécanisme</div>
+                                        <div class="detail-value">${interaction.mechanism}</div>
+                                    </div>
+                                    <div class="detail-item">
+                                        <div class="detail-label">Délai d'action</div>
+                                        <div class="detail-value">${interaction.onset}</div>
+                                    </div>
+                                    <div class="detail-item">
+                                        <div class="detail-label">Documentation</div>
+                                        <div class="detail-value">${interaction.documentation}</div>
+                                    </div>
+                                    <div class="detail-item">
+                                        <div class="detail-label">Fréquence</div>
+                                        <div class="detail-value">${interaction.frequency}</div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="recommendations-box">
+                                <div class="recommendations-title">
+                                    <span>💡</span>
+                                    Recommandations
+                                </div>
+                                <ul class="recommendations-list">
+                                    ${interaction.recommendations.map(rec => `
+                                        <li class="recommendation-item">
+                                            <span>•</span>
+                                            <span>${rec}</span>
+                                        </li>
+                                    `).join('')}
+                                </ul>
+                            </div>
+                            
+                            <div class="interaction-actions">
+                                <div class="actions-left">
+                                    <button class="btn btn-ghost btn-small">📚 Sources</button>
+                                    <button class="btn btn-outline btn-small">📋 Détails</button>
+                                </div>
+                                <div class="actions-right">
+                                    <button class="btn btn-primary btn-small">📝 Ajouter au dossier</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+            
+            resultsContainer.style.display = 'block';
+            resultsContainer.scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        function getSeverityLabel(severity) {
+            const labels = {
+                critical: 'Critique',
+                major: 'Majeure',
+                moderate: 'Modérée',
+                minor: 'Mineure'
+            };
+            return labels[severity] || severity;
+        }
+        
+        function capitalizeFirst(str) {
+            return str.charAt(0).toUpperCase() + str.slice(1);
+        }
+        
+        // Initialisation
+        document.addEventListener('DOMContentLoaded', function() {
+            // Suggestions de médicaments pour l'autocomplétion
+            const medicationSuggestions = [
+                'Warfarine', 'Aspirine', 'Metformine', 'Lisinopril', 'Atorvastatine',
+                'Azithromycine', 'Amoxicilline', 'Paracétamol', 'Ibuprofène', 'Oméprazole'
+            ];
+            
+            const input = document.getElementById('medicationInput');
+            
+            // Autocomplétion simple
+            input.addEventListener('input', function() {
+                const value = this.value.toLowerCase();
+                if (value.length > 2) {
+                    const suggestions = medicationSuggestions.filter(med => 
+                        med.toLowerCase().includes(value)
+                    );
+                    
+                    // Ici on pourrait afficher une liste déroulante de suggestions
+                    // Pour la démo, on se contente de la fonctionnalité de base
+                }
+            });
+            
+            // Exemples prédéfinis pour la démo
+            const exampleButtons = document.createElement('div');
+            exampleButtons.style.marginTop = 'var(--spacing-md)';
+            exampleButtons.innerHTML = `
+                <p style="font-size: var(--font-size-small); color: var(--text-gray); margin-bottom: var(--spacing-sm);">
+                    Exemples rapides:
+                </p>
+                <div style="display: flex; gap: var(--spacing-sm); flex-wrap: wrap;">
+                    <button class="btn btn-ghost btn-small" onclick="loadExample('anticoagulant')">
+                        Anticoagulants
+                    </button>
+                    <button class="btn btn-ghost btn-small" onclick="loadExample('diabete')">
+                        Diabète + HTA
+                    </button>
+                    <button class="btn btn-ghost btn-small" onclick="loadExample('statine')">
+                        Statine + Antibiotique
+                    </button>
+                </div>
+            `;
+            
+            document.querySelector('.checker-section').appendChild(exampleButtons);
+        });
+        
+        function loadExample(type) {
+            medications = [];
+            
+            switch(type) {
+                case 'anticoagulant':
+                    medications = ['warfarine', 'aspirine'];
+                    break;
+                case 'diabete':
+                    medications = ['metformine', 'lisinopril'];
+                    break;
+                case 'statine':
+                    medications = ['atorvastatine', 'azithromycine'];
+                    break;
+            }
+            
+            updateMedicationList();
+            updateCheckButton();
+            OrdoMed.toast.show('Exemple chargé', 'success');
+        }
+    </script>
+</body>
+</html>
+

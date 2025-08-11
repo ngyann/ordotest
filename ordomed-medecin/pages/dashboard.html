@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tableau de bord - OrdoMed</title>
+    <link rel="stylesheet" href="../css/variables.css">
+    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <link rel="stylesheet" href="../css/layout.css">
+    <style>
+        /* Styles spécifiques au tableau de bord */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: var(--spacing-lg);
+            margin-bottom: var(--spacing-xl);
+        }
+        
+        .stat-card {
+            background: var(--pure-white);
+            border-radius: var(--border-radius);
+            padding: var(--spacing-lg);
+            box-shadow: var(--shadow-small);
+            border-left: 4px solid var(--primary-blue);
+            transition: transform var(--transition-fast);
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-medium);
+        }
+        
+        .stat-card.success {
+            border-left-color: var(--mint-green);
+        }
+        
+        .stat-card.warning {
+            border-left-color: var(--warning);
+        }
+        
+        .stat-card.danger {
+            border-left-color: var(--soft-red);
+        }
+        
+        .stat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-sm);
+        }
+        
+        .stat-title {
+            font-size: var(--font-size-small);
+            color: var(--text-gray);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+        }
+        
+        .stat-icon {
+            font-size: 24px;
+            opacity: 0.7;
+        }
+        
+        .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--dark-gray);
+            margin-bottom: var(--spacing-xs);
+        }
+        
+        .stat-change {
+            font-size: var(--font-size-small);
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-xs);
+        }
+        
+        .stat-change.positive {
+            color: var(--mint-green);
+        }
+        
+        .stat-change.negative {
+            color: var(--soft-red);
+        }
+        
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: var(--spacing-lg);
+            margin-bottom: var(--spacing-xl);
+        }
+        
+        .chart-container {
+            background: var(--pure-white);
+            border-radius: var(--border-radius);
+            padding: var(--spacing-lg);
+            box-shadow: var(--shadow-small);
+        }
+        
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-lg);
+        }
+        
+        .chart-title {
+            font-size: var(--font-size-h4);
+            font-weight: 600;
+            color: var(--dark-gray);
+        }
+        
+        .chart-filters {
+            display: flex;
+            gap: var(--spacing-sm);
+        }
+        
+        .filter-btn {
+            padding: var(--spacing-xs) var(--spacing-sm);
+            border: 1px solid var(--border-gray);
+            background: var(--pure-white);
+            border-radius: var(--border-radius-small);
+            font-size: var(--font-size-small);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+        
+        .filter-btn.active {
+            background: var(--primary-blue);
+            color: var(--pure-white);
+            border-color: var(--primary-blue);
+        }
+        
+        .chart-placeholder {
+            height: 300px;
+            background: linear-gradient(45deg, var(--light-gray) 25%, transparent 25%), 
+                        linear-gradient(-45deg, var(--light-gray) 25%, transparent 25%), 
+                        linear-gradient(45deg, transparent 75%, var(--light-gray) 75%), 
+                        linear-gradient(-45deg, transparent 75%, var(--light-gray) 75%);
+            background-size: 20px 20px;
+            background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+            border-radius: var(--border-radius);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-gray);
+            font-weight: 500;
+        }
+        
+        .recent-activity {
+            background: var(--pure-white);
+            border-radius: var(--border-radius);
+            padding: var(--spacing-lg);
+            box-shadow: var(--shadow-small);
+        }
+        
+        .activity-item {
+            display: flex;
+            align-items: flex-start;
+            gap: var(--spacing-md);
+            padding: var(--spacing-md) 0;
+            border-bottom: 1px solid var(--border-gray);
+        }
+        
+        .activity-item:last-child {
+            border-bottom: none;
+        }
+        
+        .activity-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+        
+        .activity-icon.prescription {
+            background: rgba(0, 82, 204, 0.1);
+            color: var(--primary-blue);
+        }
+        
+        .activity-icon.patient {
+            background: rgba(26, 188, 156, 0.1);
+            color: var(--mint-green);
+        }
+        
+        .activity-icon.alert {
+            background: rgba(231, 76, 60, 0.1);
+            color: var(--soft-red);
+        }
+        
+        .activity-content {
+            flex: 1;
+        }
+        
+        .activity-title {
+            font-weight: 500;
+            color: var(--dark-gray);
+            margin-bottom: var(--spacing-xs);
+        }
+        
+        .activity-description {
+            font-size: var(--font-size-small);
+            color: var(--text-gray);
+            margin-bottom: var(--spacing-xs);
+        }
+        
+        .activity-time {
+            font-size: var(--font-size-small);
+            color: var(--text-gray);
+        }
+        
+        .ai-suggestions {
+            background: linear-gradient(135deg, var(--mint-green), #16a085);
+            color: var(--pure-white);
+            border-radius: var(--border-radius);
+            padding: var(--spacing-lg);
+            margin-bottom: var(--spacing-xl);
+        }
+        
+        .ai-header {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            margin-bottom: var(--spacing-md);
+        }
+        
+        .ai-title {
+            font-size: var(--font-size-h4);
+            font-weight: 600;
+            margin: 0;
+        }
+        
+        .ai-suggestion {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: var(--border-radius-small);
+            padding: var(--spacing-md);
+            margin-bottom: var(--spacing-sm);
+        }
+        
+        .ai-suggestion:last-child {
+            margin-bottom: 0;
+        }
+        
+        .suggestion-title {
+            font-weight: 500;
+            margin-bottom: var(--spacing-xs);
+        }
+        
+        .suggestion-description {
+            font-size: var(--font-size-small);
+            opacity: 0.9;
+        }
+        
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: var(--spacing-md);
+            margin-bottom: var(--spacing-xl);
+        }
+        
+        .quick-action {
+            background: var(--pure-white);
+            border-radius: var(--border-radius);
+            padding: var(--spacing-lg);
+            text-align: center;
+            box-shadow: var(--shadow-small);
+            transition: all var(--transition-fast);
+            cursor: pointer;
+            text-decoration: none;
+            color: inherit;
+        }
+        
+        .quick-action:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-medium);
+            color: inherit;
+        }
+        
+        .quick-action-icon {
+            font-size: 32px;
+            margin-bottom: var(--spacing-sm);
+            color: var(--primary-blue);
+        }
+        
+        .quick-action-title {
+            font-weight: 600;
+            color: var(--dark-gray);
+            margin-bottom: var(--spacing-xs);
+        }
+        
+        .quick-action-description {
+            font-size: var(--font-size-small);
+            color: var(--text-gray);
+        }
+        
+        @media (max-width: 1024px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .chart-filters {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-layout">
+        <!-- Sidebar -->
+        <nav class="sidebar">
+            <div class="sidebar-header">
+                <h2 class="logo">
+                    <div class="logo-icon">🏥</div>
+                    <span class="logo-text">OrdoMed</span>
+                </h2>
+            </div>
+            
+            <div class="sidebar-nav">
+                <div class="nav-section">
+                    <div class="nav-section-title">Principal</div>
+                    <a href="dashboard.html" class="nav-item active">
+                        <span class="nav-item-icon">📊</span>
+                        <span class="nav-item-text">Tableau de bord</span>
+                    </a>
+                    <a href="patients.html" class="nav-item">
+                        <span class="nav-item-icon">👥</span>
+                        <span class="nav-item-text">Patients</span>
+                    </a>
+                    <a href="prescriptions.html" class="nav-item">
+                        <span class="nav-item-icon">📝</span>
+                        <span class="nav-item-text">Prescriptions</span>
+                    </a>
+                </div>
+                
+                <div class="nav-section">
+                    <div class="nav-section-title">Outils IA</div>
+                    <a href="recommendations.html" class="nav-item">
+                        <span class="nav-item-icon">🤖</span>
+                        <span class="nav-item-text">Recommandations</span>
+                    </a>
+                    <a href="interactions.html" class="nav-item">
+                        <span class="nav-item-icon">⚠️</span>
+                        <span class="nav-item-text">Interactions</span>
+                    </a>
+                </div>
+                
+                <div class="nav-section">
+                    <div class="nav-section-title">Historique</div>
+                    <a href="history.html" class="nav-item">
+                        <span class="nav-item-icon">📚</span>
+                        <span class="nav-item-text">Historique médical</span>
+                    </a>
+                    <a href="notifications.html" class="nav-item">
+                        <span class="nav-item-icon">🔔</span>
+                        <span class="nav-item-text">Notifications</span>
+                    </a>
+                </div>
+                
+                <div class="nav-section">
+                    <div class="nav-section-title">Paramètres</div>
+                    <a href="settings.html" class="nav-item">
+                        <span class="nav-item-icon">⚙️</span>
+                        <span class="nav-item-text">Paramètres</span>
+                    </a>
+                    <a href="admin.html" class="nav-item">
+                        <span class="nav-item-icon">🛡️</span>
+                        <span class="nav-item-text">Administration</span>
+                    </a>
+                </div>
+            </div>
+        </nav>
+        
+        <!-- Contenu principal -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="header">
+                <div class="header-left">
+                    <button class="mobile-menu-toggle" onclick="OrdoMed.sidebar.toggle()">☰</button>
+                    <h1 class="header-title">Tableau de bord</h1>
+                </div>
+                
+                <div class="header-right">
+                    <div class="header-search">
+                        <input type="text" placeholder="Rechercher un patient...">
+                        <span class="header-search-icon">🔍</span>
+                    </div>
+                    
+                    <div class="header-notifications" onclick="window.location.href='notifications.html'">
+                        <span style="font-size: 20px;">🔔</span>
+                        <span class="notification-badge">3</span>
+                    </div>
+                    
+                    <div class="user-menu">
+                        <div class="user-avatar" onclick="window.location.href='settings.html'">
+                            DM
+                        </div>
+                    </div>
+                </div>
+            </header>
+            
+            <!-- Contenu de la page -->
+            <div class="page-content">
+                <!-- Suggestions IA du jour -->
+                <div class="ai-suggestions">
+                    <div class="ai-header">
+                        <span style="font-size: 24px;">🤖</span>
+                        <h3 class="ai-title">Suggestions IA du jour</h3>
+                    </div>
+                    
+                    <div class="ai-suggestion">
+                        <div class="suggestion-title">Optimisation des prescriptions</div>
+                        <div class="suggestion-description">
+                            3 patients pourraient bénéficier d'un ajustement de posologie basé sur leurs derniers résultats biologiques.
+                        </div>
+                    </div>
+                    
+                    <div class="ai-suggestion">
+                        <div class="suggestion-title">Prévention des interactions</div>
+                        <div class="suggestion-description">
+                            Une nouvelle interaction médicamenteuse a été identifiée pour le patient Martin P. - Vérification recommandée.
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Statistiques -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <span class="stat-title">Patients aujourd'hui</span>
+                            <span class="stat-icon">👥</span>
+                        </div>
+                        <div class="stat-value">24</div>
+                        <div class="stat-change positive">
+                            <span>↗</span>
+                            <span>+12% vs hier</span>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card success">
+                        <div class="stat-header">
+                            <span class="stat-title">Prescriptions validées</span>
+                            <span class="stat-icon">✅</span>
+                        </div>
+                        <div class="stat-value">18</div>
+                        <div class="stat-change positive">
+                            <span>↗</span>
+                            <span>+8% vs hier</span>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card warning">
+                        <div class="stat-header">
+                            <span class="stat-title">Alertes IA</span>
+                            <span class="stat-icon">⚠️</span>
+                        </div>
+                        <div class="stat-value">3</div>
+                        <div class="stat-change negative">
+                            <span>↘</span>
+                            <span>-2 vs hier</span>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card danger">
+                        <div class="stat-header">
+                            <span class="stat-title">Interactions évitées</span>
+                            <span class="stat-icon">🛡️</span>
+                        </div>
+                        <div class="stat-value">7</div>
+                        <div class="stat-change positive">
+                            <span>↗</span>
+                            <span>+3 vs hier</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Actions rapides -->
+                <div class="quick-actions">
+                    <a href="prescriptions.html" class="quick-action">
+                        <div class="quick-action-icon">📝</div>
+                        <div class="quick-action-title">Nouvelle prescription</div>
+                        <div class="quick-action-description">Créer une ordonnance avec assistance IA</div>
+                    </a>
+                    
+                    <a href="patients.html" class="quick-action">
+                        <div class="quick-action-icon">👤</div>
+                        <div class="quick-action-title">Ajouter un patient</div>
+                        <div class="quick-action-description">Enregistrer un nouveau patient</div>
+                    </a>
+                    
+                    <a href="recommendations.html" class="quick-action">
+                        <div class="quick-action-icon">🎯</div>
+                        <div class="quick-action-title">Recommandations IA</div>
+                        <div class="quick-action-description">Consulter les suggestions personnalisées</div>
+                    </a>
+                    
+                    <a href="history.html" class="quick-action">
+                        <div class="quick-action-icon">📊</div>
+                        <div class="quick-action-title">Analyses & Rapports</div>
+                        <div class="quick-action-description">Visualiser les statistiques détaillées</div>
+                    </a>
+                </div>
+                
+                <!-- Grille principale -->
+                <div class="dashboard-grid">
+                    <!-- Graphiques -->
+                    <div class="chart-container">
+                        <div class="chart-header">
+                            <h3 class="chart-title">Activité des prescriptions</h3>
+                            <div class="chart-filters">
+                                <button class="filter-btn active">7 jours</button>
+                                <button class="filter-btn">30 jours</button>
+                                <button class="filter-btn">3 mois</button>
+                            </div>
+                        </div>
+                        <div class="chart-placeholder">
+                            📈 Graphique des prescriptions par jour<br>
+                            <small style="opacity: 0.7;">Intégration Chart.js à venir</small>
+                        </div>
+                    </div>
+                    
+                    <!-- Activité récente -->
+                    <div class="recent-activity">
+                        <h3 style="margin-bottom: var(--spacing-lg); color: var(--dark-gray);">Activité récente</h3>
+                        
+                        <div class="activity-item">
+                            <div class="activity-icon prescription">📝</div>
+                            <div class="activity-content">
+                                <div class="activity-title">Prescription validée</div>
+                                <div class="activity-description">Patient: Marie Dupont - Amoxicilline 1g</div>
+                                <div class="activity-time">Il y a 15 minutes</div>
+                            </div>
+                        </div>
+                        
+                        <div class="activity-item">
+                            <div class="activity-icon alert">⚠️</div>
+                            <div class="activity-content">
+                                <div class="activity-title">Alerte interaction</div>
+                                <div class="activity-description">Interaction détectée: Warfarine + Aspirine</div>
+                                <div class="activity-time">Il y a 32 minutes</div>
+                            </div>
+                        </div>
+                        
+                        <div class="activity-item">
+                            <div class="activity-icon patient">👤</div>
+                            <div class="activity-content">
+                                <div class="activity-title">Nouveau patient</div>
+                                <div class="activity-description">Pierre Martin ajouté au système</div>
+                                <div class="activity-time">Il y a 1 heure</div>
+                            </div>
+                        </div>
+                        
+                        <div class="activity-item">
+                            <div class="activity-icon prescription">📝</div>
+                            <div class="activity-content">
+                                <div class="activity-title">Recommandation IA</div>
+                                <div class="activity-description">Suggestion de réduction de posologie pour Sophie Bernard</div>
+                                <div class="activity-time">Il y a 2 heures</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <!-- Overlay mobile -->
+    <div class="mobile-overlay"></div>
+    
+    <script src="../js/main.js"></script>
+    <script>
+        // Scripts spécifiques au tableau de bord
+        document.addEventListener('DOMContentLoaded', function() {
+            // Gestion des filtres de graphique
+            const filterBtns = document.querySelectorAll('.filter-btn');
+            filterBtns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    filterBtns.forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Simulation de mise à jour du graphique
+                    OrdoMed.toast.show('Graphique mis à jour pour ' + this.textContent, 'info');
+                });
+            });
+            
+            // Mise à jour automatique des statistiques toutes les 30 secondes
+            setInterval(() => {
+                PageUtils.dashboard.updateStats();
+            }, 30000);
+            
+            // Animation des cartes de statistiques
+            const statCards = document.querySelectorAll('.stat-card');
+            statCards.forEach((card, index) => {
+                setTimeout(() => {
+                    card.style.opacity = '1';
+                    card.style.transform = 'translateY(0)';
+                }, index * 100);
+            });
+        });
+        
+        // Style initial pour l'animation
+        document.querySelectorAll('.stat-card').forEach(card => {
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(20px)';
+            card.style.transition = 'all 0.3s ease';
+        });
+    </script>
+</body>
+</html>
+

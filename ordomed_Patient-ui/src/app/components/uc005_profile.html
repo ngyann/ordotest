@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="OrDoMed - Profil Patient">
+    <meta name="author" content="OrDoMed Team">
+    <title>OrDoMed - Mon Profil</title>
+    
+    <!-- CSS Global -->
+    <link rel="stylesheet" href="../../../assets/css/global.css">
+    
+    <!-- CSS Spécifique à la page -->
+    <link rel="stylesheet" href="uc005_profile.css">
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="../../../assets/images/favicon.ico">
+    
+    <!-- Meta tags pour PWA -->
+    <meta name="theme-color" content="#007BFF">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+</head>
+<body>
+    <!-- Header Navigation -->
+    <header class="navbar" id="main-header">
+        <div class="container">
+            <nav class="d-flex justify-between align-center">
+                <div class="nav-left d-flex align-center gap-md">
+                    <button class="btn-icon" onclick="goBack()">
+                        <i class="fas fa-arrow-left"></i>
+                    </button>
+                    <div class="navbar-brand">
+                        <i class="fas fa-heartbeat"></i>
+                        OrDoMed
+                    </div>
+                </div>
+                <div class="nav-actions d-flex align-center gap-sm">
+                    <button class="btn-icon" onclick="showNotifications()">
+                        <i class="fas fa-bell"></i>
+                        <span class="notification-badge">3</span>
+                    </button>
+                    <button class="btn-icon" onclick="showMenu()">
+                        <i class="fas fa-ellipsis-v"></i>
+                    </button>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Contenu principal -->
+    <main class="main-content" id="main-content">
+        <div class="container">
+            <!-- En-tête du profil -->
+            <section class="profile-header">
+                <div class="profile-avatar-container">
+                    <div class="profile-avatar">
+                        <img src="https://via.placeholder.com/120x120/007BFF/FFFFFF?text=JP" alt="Photo de profil" id="profile-image">
+                        <button class="avatar-edit-btn" onclick="changeProfilePicture()">
+                            <i class="fas fa-camera"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="profile-info">
+                    <h1 class="profile-name" id="profile-name">Jean Dupont</h1>
+                    <p class="profile-email" id="profile-email">jean.dupont@email.com</p>
+                    <div class="profile-status">
+                        <span class="status-badge status-verified">
+                            <i class="fas fa-check-circle"></i>
+                            Profil vérifié
+                        </span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Onglets de navigation du profil -->
+            <section class="profile-tabs">
+                <div class="tabs-container">
+                    <button class="tab-btn active" onclick="switchProfileTab('personal')" id="personal-tab">
+                        <i class="fas fa-user"></i>
+                        <span>Personnel</span>
+                    </button>
+                    <button class="tab-btn" onclick="switchProfileTab('medical')" id="medical-tab">
+                        <i class="fas fa-heartbeat"></i>
+                        <span>Médical</span>
+                    </button>
+                    <button class="tab-btn" onclick="switchProfileTab('emergency')" id="emergency-tab">
+                        <i class="fas fa-phone"></i>
+                        <span>Urgence</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Contenu des onglets -->
+            
+            <!-- Onglet Informations Personnelles -->
+            <section class="tab-content active" id="personal-content">
+                <div class="profile-section">
+                    <div class="section-header">
+                        <h2 class="section-title">
+                            <i class="fas fa-user"></i>
+                            Informations personnelles
+                        </h2>
+                        <button class="btn btn-outline btn-sm" onclick="toggleEdit('personal')">
+                            <i class="fas fa-edit"></i>
+                            Modifier
+                        </button>
+                    </div>
+                    
+                    <form class="profile-form" id="personal-form">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="firstname" class="form-label">
+                                    <i class="fas fa-user"></i>
+                                    Prénom
+                                </label>
+                                <input type="text" id="firstname" name="firstname" class="form-input" value="Jean" readonly>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="lastname" class="form-label">
+                                    <i class="fas fa-user"></i>
+                                    Nom
+                                </label>
+                                <input type="text" id="lastname" name="lastname" class="form-input" value="Dupont" readonly>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="email" class="form-label">
+                                <i class="fas fa-envelope"></i>
+                                Adresse e-mail
+                            </label>
+                            <input type="email" id="email" name="email" class="form-input" value="jean.dupont@email.com" readonly>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="phone" class="form-label">
+                                <i class="fas fa-phone"></i>
+                                Téléphone
+                            </label>
+                            <input type="tel" id="phone" name="phone" class="form-input" value="06 12 34 56 78" readonly>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="birthdate" class="form-label">
+                                <i class="fas fa-calendar"></i>
+                                Date de naissance
+                            </label>
+                            <input type="date" id="birthdate" name="birthdate" class="form-input" value="1985-03-15" readonly>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="address" class="form-label">
+                                <i class="fas fa-map-marker-alt"></i>
+                                Adresse
+                            </label>
+                            <textarea id="address" name="address" class="form-input form-textarea" readonly>123 Rue de la Santé
+75013 Paris, France</textarea>
+                        </div>
+                        
+                        <div class="form-actions d-none" id="personal-actions">
+                            <button type="button" class="btn btn-outline" onclick="cancelEdit('personal')">
+                                <i class="fas fa-times"></i>
+                                Annuler
+                            </button>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i>
+                                Enregistrer
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Onglet Informations Médicales -->
+            <section class="tab-content" id="medical-content">
+                <div class="profile-section">
+                    <div class="section-header">
+                        <h2 class="section-title">
+                            <i class="fas fa-heartbeat"></i>
+                            Informations médicales
+                        </h2>
+                        <button class="btn btn-outline btn-sm" onclick="toggleEdit('medical')">
+                            <i class="fas fa-edit"></i>
+                            Modifier
+                        </button>
+                    </div>
+                    
+                    <form class="profile-form" id="medical-form">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="weight" class="form-label">
+                                    <i class="fas fa-weight"></i>
+                                    Poids (kg)
+                                </label>
+                                <input type="number" id="weight" name="weight" class="form-input" value="75" min="1" max="300" readonly>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="height" class="form-label">
+                                    <i class="fas fa-ruler-vertical"></i>
+                                    Taille (cm)
+                                </label>
+                                <input type="number" id="height" name="height" class="form-input" value="180" min="50" max="250" readonly>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="blood-group" class="form-label">
+                                <i class="fas fa-tint"></i>
+                                Groupe sanguin
+                            </label>
+                            <select id="blood-group" name="bloodGroup" class="form-input" disabled>
+                                <option value="">Sélectionner</option>
+                                <option value="A+" selected>A+</option>
+                                <option value="A-">A-</option>
+                                <option value="B+">B+</option>
+                                <option value="B-">B-</option>
+                                <option value="AB+">AB+</option>
+                                <option value="AB-">AB-</option>
+                                <option value="O+">O+</option>
+                                <option value="O-">O-</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="allergies" class="form-label">
+                                <i class="fas fa-exclamation-triangle"></i>
+                                Allergies connues
+                            </label>
+                            <textarea id="allergies" name="allergies" class="form-input form-textarea" placeholder="Décrivez vos allergies..." readonly>Pénicilline, Arachides</textarea>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="medical-conditions" class="form-label">
+                                <i class="fas fa-notes-medical"></i>
+                                Conditions médicales
+                            </label>
+                            <textarea id="medical-conditions" name="medicalConditions" class="form-input form-textarea" placeholder="Conditions médicales chroniques..." readonly>Hypertension artérielle</textarea>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="medications" class="form-label">
+                                <i class="fas fa-pills"></i>
+                                Médicaments actuels
+                            </label>
+                            <textarea id="medications" name="medications" class="form-input form-textarea" placeholder="Médicaments pris régulièrement..." readonly>Lisinopril 10mg - 1 fois par jour</textarea>
+                        </div>
+                        
+                        <!-- Calcul automatique de l'IMC -->
+                        <div class="medical-stats">
+                            <div class="stat-card">
+                                <div class="stat-icon">
+                                    <i class="fas fa-calculator"></i>
+                                </div>
+                                <div class="stat-info">
+                                    <span class="stat-label">IMC</span>
+                                    <span class="stat-value" id="bmi-value">23.1</span>
+                                    <span class="stat-status normal" id="bmi-status">Normal</span>
+                                </div>
+                            </div>
+                            
+                            <div class="stat-card">
+                                <div class="stat-icon">
+                                    <i class="fas fa-birthday-cake"></i>
+                                </div>
+                                <div class="stat-info">
+                                    <span class="stat-label">Âge</span>
+                                    <span class="stat-value" id="age-value">39 ans</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-actions d-none" id="medical-actions">
+                            <button type="button" class="btn btn-outline" onclick="cancelEdit('medical')">
+                                <i class="fas fa-times"></i>
+                                Annuler
+                            </button>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i>
+                                Enregistrer
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Onglet Contact d'Urgence -->
+            <section class="tab-content" id="emergency-content">
+                <div class="profile-section">
+                    <div class="section-header">
+                        <h2 class="section-title">
+                            <i class="fas fa-phone"></i>
+                            Contact d'urgence
+                        </h2>
+                        <button class="btn btn-outline btn-sm" onclick="toggleEdit('emergency')">
+                            <i class="fas fa-edit"></i>
+                            Modifier
+                        </button>
+                    </div>
+                    
+                    <form class="profile-form" id="emergency-form">
+                        <div class="form-group">
+                            <label for="emergency-name" class="form-label">
+                                <i class="fas fa-user"></i>
+                                Nom complet
+                            </label>
+                            <input type="text" id="emergency-name" name="emergencyName" class="form-input" value="Marie Dupont" readonly>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="emergency-relation" class="form-label">
+                                <i class="fas fa-heart"></i>
+                                Relation
+                            </label>
+                            <select id="emergency-relation" name="emergencyRelation" class="form-input" disabled>
+                                <option value="">Sélectionner</option>
+                                <option value="spouse" selected>Époux/Épouse</option>
+                                <option value="parent">Parent</option>
+                                <option value="child">Enfant</option>
+                                <option value="sibling">Frère/Sœur</option>
+                                <option value="friend">Ami(e)</option>
+                                <option value="other">Autre</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="emergency-phone" class="form-label">
+                                <i class="fas fa-phone"></i>
+                                Téléphone principal
+                            </label>
+                            <input type="tel" id="emergency-phone" name="emergencyPhone" class="form-input" value="06 98 76 54 32" readonly>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="emergency-phone-alt" class="form-label">
+                                <i class="fas fa-phone-alt"></i>
+                                Téléphone alternatif
+                            </label>
+                            <input type="tel" id="emergency-phone-alt" name="emergencyPhoneAlt" class="form-input" value="01 23 45 67 89" readonly>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="emergency-email" class="form-label">
+                                <i class="fas fa-envelope"></i>
+                                Adresse e-mail
+                            </label>
+                            <input type="email" id="emergency-email" name="emergencyEmail" class="form-input" value="marie.dupont@email.com" readonly>
+                        </div>
+                        
+                        <div class="emergency-actions">
+                            <button type="button" class="btn btn-outline btn-full" onclick="testEmergencyContact()">
+                                <i class="fas fa-phone"></i>
+                                Tester le contact
+                            </button>
+                        </div>
+                        
+                        <div class="form-actions d-none" id="emergency-actions">
+                            <button type="button" class="btn btn-outline" onclick="cancelEdit('emergency')">
+                                <i class="fas fa-times"></i>
+                                Annuler
+                            </button>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i>
+                                Enregistrer
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Actions rapides -->
+            <section class="quick-actions">
+                <h3 class="section-title">
+                    <i class="fas fa-bolt"></i>
+                    Actions rapides
+                </h3>
+                
+                <div class="actions-grid">
+                    <button class="action-card" onclick="exportProfile()">
+                        <div class="action-icon">
+                            <i class="fas fa-download"></i>
+                        </div>
+                        <div class="action-content">
+                            <h4>Exporter profil</h4>
+                            <p>Télécharger vos données</p>
+                        </div>
+                    </button>
+                    
+                    <button class="action-card" onclick="shareProfile()">
+                        <div class="action-icon">
+                            <i class="fas fa-share-alt"></i>
+                        </div>
+                        <div class="action-content">
+                            <h4>Partager profil</h4>
+                            <p>Avec un professionnel</p>
+                        </div>
+                    </button>
+                    
+                    <button class="action-card" onclick="printProfile()">
+                        <div class="action-icon">
+                            <i class="fas fa-print"></i>
+                        </div>
+                        <div class="action-content">
+                            <h4>Imprimer</h4>
+                            <p>Version papier</p>
+                        </div>
+                    </button>
+                    
+                    <button class="action-card danger" onclick="deleteAccount()">
+                        <div class="action-icon">
+                            <i class="fas fa-trash-alt"></i>
+                        </div>
+                        <div class="action-content">
+                            <h4>Supprimer compte</h4>
+                            <p>Action irréversible</p>
+                        </div>
+                    </button>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Scripts JavaScript -->
+    <script>
+        // Variables globales
+        let currentTab = 'personal';
+        let editMode = {};
+
+        // Gestion des onglets
+        function switchProfileTab(tabName) {
+            // Désactiver tous les onglets et contenus
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            // Activer l'onglet et le contenu sélectionnés
+            document.getElementById(tabName + '-tab').classList.add('active');
+            document.getElementById(tabName + '-content').classList.add('active');
+            
+            currentTab = tabName;
+        }
+
+        // Gestion du mode édition
+        function toggleEdit(section) {
+            const form = document.getElementById(section + '-form');
+            const inputs = form.querySelectorAll('input, textarea, select');
+            const actions = document.getElementById(section + '-actions');
+            
+            if (editMode[section]) {
+                // Désactiver le mode édition
+                inputs.forEach(input => {
+                    input.readOnly = true;
+                    input.disabled = true;
+                });
+                actions.classList.add('d-none');
+                editMode[section] = false;
+            } else {
+                // Activer le mode édition
+                inputs.forEach(input => {
+                    input.readOnly = false;
+                    input.disabled = false;
+                });
+                actions.classList.remove('d-none');
+                editMode[section] = true;
+            }
+        }
+
+        function cancelEdit(section) {
+            // Restaurer les valeurs originales (ici simulation)
+            toggleEdit(section);
+            showNotification('Modifications annulées', 'info');
+        }
+
+        // Calcul automatique de l'IMC
+        function calculateBMI() {
+            const weight = parseFloat(document.getElementById('weight').value);
+            const height = parseFloat(document.getElementById('height').value) / 100; // conversion en mètres
+            
+            if (weight && height) {
+                const bmi = weight / (height * height);
+                const bmiValue = document.getElementById('bmi-value');
+                const bmiStatus = document.getElementById('bmi-status');
+                
+                bmiValue.textContent = bmi.toFixed(1);
+                
+                // Déterminer le statut
+                let status = '';
+                let className = '';
+                
+                if (bmi < 18.5) {
+                    status = 'Insuffisance pondérale';
+                    className = 'underweight';
+                } else if (bmi < 25) {
+                    status = 'Normal';
+                    className = 'normal';
+                } else if (bmi < 30) {
+                    status = 'Surpoids';
+                    className = 'overweight';
+                } else {
+                    status = 'Obésité';
+                    className = 'obese';
+                }
+                
+                bmiStatus.textContent = status;
+                bmiStatus.className = 'stat-status ' + className;
+            }
+        }
+
+        // Calcul de l'âge
+        function calculateAge() {
+            const birthdate = new Date(document.getElementById('birthdate').value);
+            const today = new Date();
+            let age = today.getFullYear() - birthdate.getFullYear();
+            const monthDiff = today.getMonth() - birthdate.getMonth();
+            
+            if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthdate.getDate())) {
+                age--;
+            }
+            
+            document.getElementById('age-value').textContent = age + ' ans';
+        }
+
+        // Gestion des événements
+        document.getElementById('weight').addEventListener('input', calculateBMI);
+        document.getElementById('height').addEventListener('input', calculateBMI);
+        document.getElementById('birthdate').addEventListener('change', calculateAge);
+
+        // Gestion des formulaires
+        document.getElementById('personal-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            // Simulation de sauvegarde
+            showNotification('Informations personnelles mises à jour', 'success');
+            toggleEdit('personal');
+        });
+
+        document.getElementById('medical-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            calculateBMI();
+            showNotification('Informations médicales mises à jour', 'success');
+            toggleEdit('medical');
+        });
+
+        document.getElementById('emergency-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            showNotification('Contact d\'urgence mis à jour', 'success');
+            toggleEdit('emergency');
+        });
+
+        // Actions rapides
+        function exportProfile() {
+            showNotification('Export du profil en cours...', 'info');
+            // Simulation d'export
+            setTimeout(() => {
+                showNotification('Profil exporté avec succès', 'success');
+            }, 2000);
+        }
+
+        function shareProfile() {
+            if (navigator.share) {
+                navigator.share({
+                    title: 'Mon profil OrDoMed',
+                    text: 'Partage de profil médical',
+                    url: window.location.href
+                });
+            } else {
+                showNotification('Fonctionnalité de partage non disponible', 'warning');
+            }
+        }
+
+        function printProfile() {
+            window.print();
+        }
+
+        function deleteAccount() {
+            if (confirm('Êtes-vous sûr de vouloir supprimer votre compte ? Cette action est irréversible.')) {
+                showNotification('Suppression du compte en cours...', 'warning');
+                // Ici, redirection vers la page de confirmation
+            }
+        }
+
+        function testEmergencyContact() {
+            const phone = document.getElementById('emergency-phone').value;
+            if (phone) {
+                if (confirm(`Appeler ${phone} ?`)) {
+                    window.location.href = `tel:${phone}`;
+                }
+            }
+        }
+
+        function changeProfilePicture() {
+            // Simulation de changement de photo
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = 'image/*';
+            input.onchange = function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        document.getElementById('profile-image').src = e.target.result;
+                        showNotification('Photo de profil mise à jour', 'success');
+                    };
+                    reader.readAsDataURL(file);
+                }
+            };
+            input.click();
+        }
+
+        // Fonctions utilitaires
+        function goBack() {
+            window.history.back();
+        }
+
+        function showNotifications() {
+            showNotification('3 nouvelles notifications', 'info');
+        }
+
+        function showMenu() {
+            showNotification('Menu en cours de développement', 'info');
+        }
+
+        function showNotification(message, type) {
+            console.log(`${type}: ${message}`);
+            // Ici, vous pourriez intégrer un système de notification plus sophistiqué
+        }
+
+        // Initialisation
+        document.addEventListener('DOMContentLoaded', function() {
+            calculateBMI();
+            calculateAge();
+        });
+    </script>
+</body>
+</html>
+

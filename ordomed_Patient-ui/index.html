@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="OrDoMed - Application Mobile de Santé pour Patients">
+    <meta name="author" content="OrDoMed Team">
+    <title>OrDoMed - Accueil</title>
+    
+    <!-- CSS Global -->
+    <link rel="stylesheet" href="assets/css/global.css">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="assets/images/favicon.ico">
+    
+    <!-- Meta tags pour PWA -->
+    <meta name="theme-color" content="#007BFF">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    
+    <style>
+        /* Styles spécifiques à la page d'accueil */
+        .hero-section {
+            background: linear-gradient(135deg, var(--primary-blue) 0%, var(--primary-blue-light) 100%);
+            color: var(--white);
+            padding: var(--spacing-2xl) 0;
+            text-align: center;
+            margin: 0 calc(-1 * var(--spacing-md));
+            margin-bottom: var(--spacing-2xl);
+        }
+        
+        .hero-title {
+            font-size: var(--font-size-3xl);
+            font-weight: 700;
+            margin-bottom: var(--spacing-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--spacing-md);
+        }
+        
+        .hero-subtitle {
+            font-size: var(--font-size-lg);
+            opacity: 0.9;
+            margin-bottom: var(--spacing-xl);
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .interfaces-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: var(--spacing-lg);
+            margin-bottom: var(--spacing-2xl);
+        }
+        
+        .interface-card {
+            background: var(--white);
+            border-radius: var(--border-radius-lg);
+            box-shadow: var(--shadow-md);
+            padding: var(--spacing-xl);
+            text-decoration: none;
+            color: inherit;
+            transition: all var(--transition-fast);
+            border: 2px solid transparent;
+        }
+        
+        .interface-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-xl);
+            border-color: var(--primary-blue);
+        }
+        
+        .interface-header {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-md);
+            margin-bottom: var(--spacing-md);
+        }
+        
+        .interface-icon {
+            width: 56px;
+            height: 56px;
+            background: var(--primary-blue);
+            color: var(--white);
+            border-radius: var(--border-radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: var(--font-size-xl);
+            flex-shrink: 0;
+        }
+        
+        .interface-title {
+            margin: 0;
+            font-size: var(--font-size-lg);
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+        
+        .interface-description {
+            color: var(--dark-gray);
+            line-height: 1.5;
+            margin-bottom: var(--spacing-lg);
+        }
+        
+        .interface-features {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .interface-features li {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            margin-bottom: var(--spacing-xs);
+            font-size: var(--font-size-sm);
+            color: var(--dark-gray);
+        }
+        
+        .interface-features i {
+            color: var(--success-green);
+            width: 16px;
+        }
+        
+        .tech-section {
+            background: var(--light-gray);
+            border-radius: var(--border-radius-lg);
+            padding: var(--spacing-xl);
+            margin-bottom: var(--spacing-2xl);
+        }
+        
+        .tech-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: var(--spacing-lg);
+            margin-top: var(--spacing-lg);
+        }
+        
+        .tech-item {
+            text-align: center;
+        }
+        
+        .tech-icon {
+            width: 48px;
+            height: 48px;
+            background: var(--primary-blue);
+            color: var(--white);
+            border-radius: var(--border-radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: var(--font-size-lg);
+            margin: 0 auto var(--spacing-md) auto;
+        }
+        
+        .tech-title {
+            font-weight: 600;
+            margin-bottom: var(--spacing-xs);
+            color: var(--text-dark);
+        }
+        
+        .tech-description {
+            font-size: var(--font-size-sm);
+            color: var(--dark-gray);
+            margin: 0;
+        }
+        
+        .footer-section {
+            text-align: center;
+            padding: var(--spacing-xl) 0;
+            border-top: 1px solid var(--light-gray);
+            color: var(--dark-gray);
+        }
+        
+        @media (max-width: 768px) {
+            .hero-section {
+                margin: 0 calc(-1 * var(--spacing-sm));
+                padding: var(--spacing-xl) var(--spacing-md);
+            }
+            
+            .hero-title {
+                font-size: var(--font-size-2xl);
+                flex-direction: column;
+                gap: var(--spacing-sm);
+            }
+            
+            .interfaces-grid {
+                grid-template-columns: 1fr;
+                gap: var(--spacing-md);
+            }
+            
+            .interface-card {
+                padding: var(--spacing-lg);
+            }
+            
+            .tech-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .tech-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="navbar">
+        <div class="container">
+            <nav class="d-flex justify-between align-center">
+                <div class="navbar-brand">
+                    <i class="fas fa-heartbeat"></i>
+                    OrDoMed
+                </div>
+                <div class="nav-actions">
+                    <a href="https://github.com/ordomed" class="btn-icon" target="_blank">
+                        <i class="fab fa-github"></i>
+                    </a>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Contenu principal -->
+    <main class="main-content">
+        <div class="container">
+            <!-- Section Hero -->
+            <section class="hero-section">
+                <h1 class="hero-title">
+                    <i class="fas fa-heartbeat"></i>
+                    OrDoMed
+                </h1>
+                <p class="hero-subtitle">
+                    Application mobile de santé complète pour les patients. 
+                    Interface utilisateur moderne, responsive et accessible.
+                </p>
+                <div class="hero-stats">
+                    <span class="stat-badge">7 Interfaces</span>
+                    <span class="stat-badge">HTML5/CSS3</span>
+                    <span class="stat-badge">Mobile-First</span>
+                </div>
+            </section>
+
+            <!-- Interfaces disponibles -->
+            <section class="interfaces-section">
+                <h2 class="section-title">
+                    <i class="fas fa-mobile-alt"></i>
+                    Interfaces Disponibles
+                </h2>
+                
+                <div class="interfaces-grid">
+                    <!-- Interface 1: Authentification -->
+                    <a href="src/app/components/uc005_auth.html" class="interface-card">
+                        <div class="interface-header">
+                            <div class="interface-icon">
+                                <i class="fas fa-user-lock"></i>
+                            </div>
+                            <h3 class="interface-title">Authentification</h3>
+                        </div>
+                        <p class="interface-description">
+                            Système complet d'inscription et de connexion pour les patients avec validation en temps réel.
+                        </p>
+                        <ul class="interface-features">
+                            <li><i class="fas fa-check"></i> Formulaire d'inscription</li>
+                            <li><i class="fas fa-check"></i> Connexion sécurisée</li>
+                            <li><i class="fas fa-check"></i> Récupération mot de passe</li>
+                            <li><i class="fas fa-check"></i> Validation temps réel</li>
+                        </ul>
+                    </a>
+
+                    <!-- Interface 2: Profil Patient -->
+                    <a href="src/app/components/uc005_profile.html" class="interface-card">
+                        <div class="interface-header">
+                            <div class="interface-icon">
+                                <i class="fas fa-user-circle"></i>
+                            </div>
+                            <h3 class="interface-title">Profil Patient</h3>
+                        </div>
+                        <p class="interface-description">
+                            Gestion complète du profil patient avec informations personnelles et médicales.
+                        </p>
+                        <ul class="interface-features">
+                            <li><i class="fas fa-check"></i> Informations personnelles</li>
+                            <li><i class="fas fa-check"></i> Données médicales</li>
+                            <li><i class="fas fa-check"></i> Contact d'urgence</li>
+                            <li><i class="fas fa-check"></i> Upload photo</li>
+                        </ul>
+                    </a>
+
+                    <!-- Interface 3: Recherche Médecin -->
+                    <a href="src/app/components/uc006_search_doctor.html" class="interface-card">
+                        <div class="interface-header">
+                            <div class="interface-icon">
+                                <i class="fas fa-search"></i>
+                            </div>
+                            <h3 class="interface-title">Recherche Médecin</h3>
+                        </div>
+                        <p class="interface-description">
+                            Recherche avancée de médecins avec filtres par spécialité et géolocalisation.
+                        </p>
+                        <ul class="interface-features">
+                            <li><i class="fas fa-check"></i> Recherche intelligente</li>
+                            <li><i class="fas fa-check"></i> Filtres avancés</li>
+                            <li><i class="fas fa-check"></i> Géolocalisation</li>
+                            <li><i class="fas fa-check"></i> Système de favoris</li>
+                        </ul>
+                    </a>
+
+                    <!-- Interface 4: Évaluation Médecin -->
+                    <a href="src/app/components/uc006_evaluate_doctor.html" class="interface-card">
+                        <div class="interface-header">
+                            <div class="interface-icon">
+                                <i class="fas fa-star"></i>
+                            </div>
+                            <h3 class="interface-title">Évaluation Médecin</h3>
+                        </div>
+                        <p class="interface-description">
+                            Système d'évaluation complet avec notation par étoiles et commentaires détaillés.
+                        </p>
+                        <ul class="interface-features">
+                            <li><i class="fas fa-check"></i> Notation par étoiles</li>
+                            <li><i class="fas fa-check"></i> Critères détaillés</li>
+                            <li><i class="fas fa-check"></i> Commentaires</li>
+                            <li><i class="fas fa-check"></i> Avis communauté</li>
+                        </ul>
+                    </a>
+
+                    <!-- Interface 5: Prescriptions -->
+                    <a href="src/app/components/uc007_prescriptions.html" class="interface-card">
+                        <div class="interface-header">
+                            <div class="interface-icon">
+                                <i class="fas fa-prescription-bottle-alt"></i>
+                            </div>
+                            <h3 class="interface-title">Prescriptions</h3>
+                        </div>
+                        <p class="interface-description">
+                            Gestion complète des ordonnances avec suivi, téléchargement et demande de renouvellement.
+                        </p>
+                        <ul class="interface-features">
+                            <li><i class="fas fa-check"></i> Liste ordonnances</li>
+                            <li><i class="fas fa-check"></i> Téléchargement PDF</li>
+                            <li><i class="fas fa-check"></i> Demande suivi</li>
+                            <li><i class="fas fa-check"></i> Scanner ordonnance</li>
+                        </ul>
+                    </a>
+
+                    <!-- Interface 6: Services d'Urgence -->
+                    <a href="src/app/components/uc008_emergency_services.html" class="interface-card">
+                        <div class="interface-header">
+                            <div class="interface-icon">
+                                <i class="fas fa-ambulance"></i>
+                            </div>
+                            <h3 class="interface-title">Services d'Urgence</h3>
+                        </div>
+                        <p class="interface-description">
+                            Accès rapide aux services d'urgence avec géolocalisation et carte des pharmacies.
+                        </p>
+                        <ul class="interface-features">
+                            <li><i class="fas fa-check"></i> Numéros d'urgence</li>
+                            <li><i class="fas fa-check"></i> Demande ambulance</li>
+                            <li><i class="fas fa-check"></i> Carte pharmacies</li>
+                            <li><i class="fas fa-check"></i> Téléconsultation</li>
+                        </ul>
+                    </a>
+
+                    <!-- Interface 7: Thèmes Santé -->
+                    <a href="src/app/components/uc006_health_themes.html" class="interface-card">
+                        <div class="interface-header">
+                            <div class="interface-icon">
+                                <i class="fas fa-graduation-cap"></i>
+                            </div>
+                            <h3 class="interface-title">Éducation Santé</h3>
+                        </div>
+                        <p class="interface-description">
+                            Contenus éducatifs sur la santé avec articles, catégories et système de favoris.
+                        </p>
+                        <ul class="interface-features">
+                            <li><i class="fas fa-check"></i> Articles santé</li>
+                            <li><i class="fas fa-check"></i> Catégories thématiques</li>
+                            <li><i class="fas fa-check"></i> Recherche avancée</li>
+                            <li><i class="fas fa-check"></i> Newsletter</li>
+                        </ul>
+                    </a>
+                </div>
+            </section>
+
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer-section">
+        <div class="container">
+            <p>&copy; 2024 OrDoMed - Interface Utilisateur Patient</p>
+            <p>Développé avec ❤️ pour une meilleure expérience santé</p>
+        </div>
+    </footer>
+
+    <script>
+        // Animation d'entrée pour les cartes
+        document.addEventListener('DOMContentLoaded', function() {
+            const cards = document.querySelectorAll('.interface-card');
+            
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach((entry, index) => {
+                    if (entry.isIntersecting) {
+                        setTimeout(() => {
+                            entry.target.style.opacity = '1';
+                            entry.target.style.transform = 'translateY(0)';
+                        }, index * 100);
+                    }
+                });
+            });
+            
+            cards.forEach(card => {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(20px)';
+                card.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+                observer.observe(card);
+            });
+        });
+    </script>
+</body>
+</html>
+

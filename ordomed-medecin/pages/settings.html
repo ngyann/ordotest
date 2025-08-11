@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Paramètres - OrdoMed</title>
+    <link rel="stylesheet" href="../css/variables.css">
+    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <link rel="stylesheet" href="../css/layout.css">
+    <style>
+        /* Styles spécifiques aux paramètres */
+        .settings-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .settings-nav {
+            background: var(--pure-white);
+            border-radius: var(--border-radius);
+            padding: var(--spacing-md);
+            box-shadow: var(--shadow-small);
+            margin-bottom: var(--spacing-xl);
+        }
+        
+        .settings-tabs {
+            display: flex;
+            gap: var(--spacing-sm);
+            flex-wrap: wrap;
+        }
+        
+        .settings-tab {
+            padding: var(--spacing-sm) var(--spacing-md);
+            background: var(--light-gray);
+            border: 1px solid var(--border-gray);
+            border-radius: var(--border-radius-small);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            font-size: var(--font-size-small);
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-xs);
+        }
+        
+        .settings-tab.active {
+            background: var(--primary-blue);
+            color: var(--pure-white);
+            border-color: var(--primary-blue);
+        }
+        
+        .settings-section {
+            background: var(--pure-white);
+            border-radius: var(--border-radius);
+            padding: var(--spacing-lg);
+            box-shadow: var(--shadow-small);
+            margin-bottom: var(--spacing-lg);
+            display: none;
+        }
+        
+        .settings-section.active {
+            display: block;
+        }
+        
+        .section-title {
+            font-size: var(--font-size-h3);
+            font-weight: 600;
+            color: var(--dark-gray);
+            margin-bottom: var(--spacing-lg);
+            padding-bottom: var(--spacing-sm);
+            border-bottom: 2px solid var(--border-gray);
+        }
+        
+        .settings-group {
+            margin-bottom: var(--spacing-xl);
+        }
+        
+        .group-title {
+            font-weight: 600;
+            color: var(--dark-gray);
+            margin-bottom: var(--spacing-md);
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+        }
+        
+        .setting-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: var(--spacing-md) 0;
+            border-bottom: 1px solid var(--border-gray);
+        }
+        
+        .setting-item:last-child {
+            border-bottom: none;
+        }
+        
+        .setting-info {
+            flex: 1;
+        }
+        
+        .setting-label {
+            font-weight: 500;
+            color: var(--dark-gray);
+            margin-bottom: var(--spacing-xs);
+        }
+        
+        .setting-description {
+            font-size: var(--font-size-small);
+            color: var(--text-gray);
+        }
+        
+        .setting-control {
+            margin-left: var(--spacing-md);
+        }
+        
+        .profile-section {
+            display: grid;
+            grid-template-columns: auto 1fr;
+            gap: var(--spacing-lg);
+            align-items: start;
+        }
+        
+        .profile-avatar-large {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: var(--primary-blue);
+            color: var(--pure-white);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            font-weight: 600;
+            position: relative;
+            cursor: pointer;
+        }
+        
+        .avatar-upload {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 36px;
+            height: 36px;
+            background: var(--mint-green);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--pure-white);
+            font-size: 16px;
+            cursor: pointer;
+            border: 3px solid var(--pure-white);
+        }
+        
+        .profile-form {
+            display: grid;
+            gap: var(--spacing-md);
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--spacing-md);
+        }
+        
+        .security-item {
+            background: var(--light-gray);
+            border-radius: var(--border-radius);
+            padding: var(--spacing-md);
+            margin-bottom: var(--spacing-md);
+        }
+        
+        .security-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-sm);
+        }
+        
+        .security-title {
+            font-weight: 600;
+            color: var(--dark-gray);
+        }
+        
+        .security-status {
+            padding: var(--spacing-xs) var(--spacing-sm);
+            border-radius: var(--border-radius-small);
+            font-size: 10px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        
+        .status-active {
+            background: var(--mint-green);
+            color: var(--pure-white);
+        }
+        
+        .status-inactive {
+            background: var(--text-gray);
+            color: var(--pure-white);
+        }
+        
+        .security-description {
+            font-size: var(--font-size-small);
+            color: var(--text-gray);
+            margin-bottom: var(--spacing-sm);
+        }
+        
+        .security-actions {
+            display: flex;
+            gap: var(--spacing-sm);
+        }
+        
+        .notification-preferences {
+            display: grid;
+            gap: var(--spacing-md);
+        }
+        
+        .preference-category {
+            border: 1px solid var(--border-gray);
+            border-radius: var(--border-radius);
+            padding: var(--spacing-md);
+        }
+        
+        .category-header {
+            font-weight: 600;
+            color: var(--dark-gray);
+            margin-bottom: var(--spacing-md);
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+        }
+        
+        .preference-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: var(--spacing-sm) 0;
+            border-bottom: 1px solid var(--border-gray);
+        }
+        
+        .preference-item:last-child {
+            border-bottom: none;
+        }
+        
+        .data-export {
+            text-align: center;
+            padding: var(--spacing-xl);
+            border: 2px dashed var(--border-gray);
+            border-radius: var(--border-radius);
+            margin-bottom: var(--spacing-lg);
+        }
+        
+        .export-icon {
+            font-size: 48px;
+            margin-bottom: var(--spacing-md);
+            color: var(--primary-blue);
+        }
+        
+        .danger-zone {
+            background: rgba(231, 76, 60, 0.05);
+            border: 1px solid rgba(231, 76, 60, 0.2);
+            border-radius: var(--border-radius);
+            padding: var(--spacing-lg);
+        }
+        
+        .danger-title {
+            color: var(--soft-red);
+            font-weight: 600;
+            margin-bottom: var(--spacing-md);
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+        }
+        
+        .danger-actions {
+            display: flex;
+            gap: var(--spacing-sm);
+            flex-wrap: wrap;
+        }
+        
+        @media (max-width: 768px) {
+            .settings-container {
+                max-width: none;
+            }
+            
+            .profile-section {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .settings-tabs {
+                justify-content: center;
+            }
+            
+            .danger-actions {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-layout">
+        <!-- Sidebar -->
+        <nav class="sidebar">
+            <div class="sidebar-header">
+                <h2 class="logo">
+                    <div class="logo-icon">🏥</div>
+                    <span class="logo-text">OrdoMed</span>
+                </h2>
+            </div>
+            
+            <div class="sidebar-nav">
+                <div class="nav-section">
+                    <div class="nav-section-title">Principal</div>
+                    <a href="dashboard.html" class="nav-item">
+                        <span class="nav-item-icon">📊</span>
+                        <span class="nav-item-text">Tableau de bord</span>
+                    </a>
+                    <a href="patients.html" class="nav-item">
+                        <span class="nav-item-icon">👥</span>
+                        <span class="nav-item-text">Patients</span>
+                    </a>
+                    <a href="prescriptions.html" class="nav-item">
+                        <span class="nav-item-icon">📝</span>
+                        <span class="nav-item-text">Prescriptions</span>
+                    </a>
+                </div>
+                
+                <div class="nav-section">
+                    <div class="nav-section-title">Outils IA</div>
+                    <a href="recommendations.html" class="nav-item">
+                        <span class="nav-item-icon">🤖</span>
+                        <span class="nav-item-text">Recommandations</span>
+                    </a>
+                    <a href="interactions.html" class="nav-item">
+                        <span class="nav-item-icon">⚠️</span>
+                        <span class="nav-item-text">Interactions</span>
+                    </a>
+                </div>
+                
+                <div class="nav-section">
+                    <div class="nav-section-title">Historique</div>
+                    <a href="history.html" class="nav-item">
+                        <span class="nav-item-icon">📚</span>
+                        <span class="nav-item-text">Historique médical</span>
+                    </a>
+                    <a href="notifications.html" class="nav-item">
+                        <span class="nav-item-icon">🔔</span>
+                        <span class="nav-item-text">Notifications</span>
+                    </a>
+                </div>
+                
+                <div class="nav-section">
+                    <div class="nav-section-title">Paramètres</div>
+                    <a href="settings.html" class="nav-item active">
+                        <span class="nav-item-icon">⚙️</span>
+                        <span class="nav-item-text">Paramètres</span>
+                    </a>
+                    <a href="admin.html" class="nav-item">
+                        <span class="nav-item-icon">🛡️</span>
+                        <span class="nav-item-text">Administration</span>
+                    </a>
+                </div>
+            </div>
+        </nav>
+        
+        <!-- Contenu principal -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="header">
+                <div class="header-left">
+                    <button class="mobile-menu-toggle" onclick="OrdoMed.sidebar.toggle()">☰</button>
+                    <h1 class="header-title">Paramètres</h1>
+                </div>
+                
+                <div class="header-right">
+                    <div class="header-search">
+                        <input type="text" placeholder="Rechercher un paramètre...">
+                        <span class="header-search-icon">🔍</span>
+                    </div>
+                    
+                    <div class="header-notifications" onclick="window.location.href='notifications.html'">
+                        <span style="font-size: 20px;">🔔</span>
+                        <span class="notification-badge">3</span>
+                    </div>
+                    
+                    <div class="user-menu">
+                        <div class="user-avatar" onclick="window.location.href='settings.html'">
+                            DM
+                        </div>
+                    </div>
+                </div>
+            </header>
+            
+            <!-- Contenu de la page -->
+            <div class="page-content">
+                <div class="settings-container">
+                    <!-- Navigation des paramètres -->
+                    <div class="settings-nav">
+                        <div class="settings-tabs">
+                            <div class="settings-tab active" onclick="showSettingsSection('profile')">
+                                <span>👤</span>
+                                <span>Profil</span>
+                            </div>
+                            <div class="settings-tab" onclick="showSettingsSection('security')">
+                                <span>🔒</span>
+                                <span>Sécurité</span>
+                            </div>
+                            <div class="settings-tab" onclick="showSettingsSection('notifications')">
+                                <span>🔔</span>
+                                <span>Notifications</span>
+                            </div>
+                            <div class="settings-tab" onclick="showSettingsSection('preferences')">
+                                <span>⚙️</span>
+                                <span>Préférences</span>
+                            </div>
+                            <div class="settings-tab" onclick="showSettingsSection('data')">
+                                <span>📊</span>
+                                <span>Données</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Section Profil -->
+                    <div class="settings-section active" id="profile">
+                        <div class="section-title">👤 Profil utilisateur</div>
+                        
+                        <div class="profile-section">
+                            <div class="profile-avatar-large" onclick="uploadAvatar()">
+                                DM
+                                <div class="avatar-upload">📷</div>
+                            </div>
+                            
+                            <div class="profile-form">
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label class="form-label">Prénom</label>
+                                        <input type="text" class="form-input" value="Dr. Médecin" placeholder="Votre prénom">
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">Nom</label>
+                                        <input type="text" class="form-input" value="Exemple" placeholder="Votre nom">
+                                    </div>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label class="form-label">Email</label>
+                                    <input type="email" class="form-input" value="dr.medecin@ordomed.fr" placeholder="Votre email">
+                                </div>
+                                
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label class="form-label">Spécialité</label>
+                                        <select class="form-select">
+                                            <option>Médecine générale</option>
+                                            <option>Cardiologie</option>
+                                            <option>Endocrinologie</option>
+                                            <option>Pneumologie</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">N° RPPS</label>
+                                        <input type="text" class="form-input" value="12345678901" placeholder="Numéro RPPS">
+                                    </div>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label class="form-label">Établissement</label>
+                                    <input type="text" class="form-input" value="Centre Hospitalier Exemple" placeholder="Nom de l'établissement">
+                                </div>
+                                
+                                <div style="margin-top: var(--spacing-lg);">
+                                    <button class="btn btn-primary" onclick="saveProfile()">
+                                        <span>💾</span>
+                                        Sauvegarder les modifications
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Section Sécurité -->
+                    <div class="settings-section" id="security">
+                        <div class="section-title">🔒 Sécurité et authentification</div>
+                        
+                        <div class="settings-group">
+                            <div class="group-title">
+                                <span>🔑</span>
+                                <span>Mot de passe</span>
+                            </div>
+                            
+                            <div class="security-item">
+                                <div class="security-header">
+                                    <div class="security-title">Changer le mot de passe</div>
+                                </div>
+                                <div class="security-description">
+                                    Dernière modification: 15 jours
+                                </div>
+                                <div class="security-actions">
+                                    <button class="btn btn-outline btn-small" onclick="changePassword()">
+                                        Modifier
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="settings-group">
+                            <div class="group-title">
+                                <span>🛡️</span>
+                                <span>Authentification à deux facteurs</span>
+                            </div>
+                            
+                            <div class="security-item">
+                                <div class="security-header">
+                                    <div class="security-title">Application d'authentification</div>
+                                    <div class="security-status status-active">Activé</div>
+                                </div>
+                                <div class="security-description">
+                                    Utilisez une application comme Google Authenticator ou Authy
+                                </div>
+                                <div class="security-actions">
+                                    <button class="btn btn-ghost btn-small" onclick="manage2FA('app')">
+                                        Gérer
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div class="security-item">
+                                <div class="security-header">
+                                    <div class="security-title">SMS de sécurité</div>
+                                    <div class="security-status status-inactive">Inactif</div>
+                                </div>
+                                <div class="security-description">
+                                    Recevez des codes par SMS sur votre téléphone
+                                </div>
+                                <div class="security-actions">
+                                    <button class="btn btn-outline btn-small" onclick="manage2FA('sms')">
+                                        Activer
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="settings-group">
+                            <div class="group-title">
+                                <span>📱</span>
+                                <span>Sessions actives</span>
+                            </div>
+                            
+                            <div class="security-item">
+                                <div class="security-header">
+                                    <div class="security-title">Ordinateur principal (actuel)</div>
+                                    <div class="security-status status-active">En cours</div>
+                                </div>
+                                <div class="security-description">
+                                    Chrome sur Windows • IP: 192.168.1.100 • Aujourd'hui 14:32
+                                </div>
+                            </div>
+                            
+                            <div class="security-item">
+                                <div class="security-header">
+                                    <div class="security-title">Tablette bureau</div>
+                                </div>
+                                <div class="security-description">
+                                    Safari sur iPad • IP: 192.168.1.105 • Hier 16:45
+                                </div>
+                                <div class="security-actions">
+                                    <button class="btn btn-danger btn-small" onclick="revokeSession('tablet')">
+                                        Révoquer
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Section Notifications -->
+                    <div class="settings-section" id="notifications">
+                        <div class="section-title">🔔 Préférences de notifications</div>
+                        
+                        <div class="notification-preferences">
+                            <div class="preference-category">
+                                <div class="category-header">
+                                    <span>🚨</span>
+                                    <span>Alertes critiques</span>
+                                </div>
+                                
+                                <div class="preference-item">
+                                    <div class="setting-info">
+                                        <div class="setting-label">Interactions médicamenteuses</div>
+                                        <div class="setting-description">Alertes en temps réel pour les interactions critiques</div>
+                                    </div>
+                                    <div class="toggle-switch active" onclick="toggleSetting(this)"></div>
+                                </div>
+                                
+                                <div class="preference-item">
+                                    <div class="setting-info">
+                                        <div class="setting-label">Allergies patients</div>
+                                        <div class="setting-description">Blocage automatique des prescriptions allergènes</div>
+                                    </div>
+                                    <div class="toggle-switch active" onclick="toggleSetting(this)"></div>
+                                </div>
+                                
+                                <div class="preference-item">
+                                    <div class="setting-info">
+                                        <div class="setting-label">Contre-indications</div>
+                                        <div class="setting-description">Vérification des contre-indications médicales</div>
+                                    </div>
+                                    <div class="toggle-switch active" onclick="toggleSetting(this)"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="preference-category">
+                                <div class="category-header">
+                                    <span>🤖</span>
+                                    <span>Recommandations IA</span>
+                                </div>
+                                
+                                <div class="preference-item">
+                                    <div class="setting-info">
+                                        <div class="setting-label">Optimisations posologie</div>
+                                        <div class="setting-description">Suggestions d'ajustement des doses</div>
+                                    </div>
+                                    <div class="toggle-switch active" onclick="toggleSetting(this)"></div>
+                                </div>
+                                
+                                <div class="preference-item">
+                                    <div class="setting-info">
+                                        <div class="setting-label">Alternatives thérapeutiques</div>
+                                        <div class="setting-description">Propositions de traitements alternatifs</div>
+                                    </div>
+                                    <div class="toggle-switch" onclick="toggleSetting(this)"></div>
+                                </div>
+                                
+                                <div class="preference-item">
+                                    <div class="setting-info">
+                                        <div class="setting-label">Rappels de suivi</div>
+                                        <div class="setting-description">Notifications pour le suivi des patients</div>
+                                    </div>
+                                    <div class="toggle-switch active" onclick="toggleSetting(this)"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="preference-category">
+                                <div class="category-header">
+                                    <span>📧</span>
+                                    <span>Communications</span>
+                                </div>
+                                
+                                <div class="preference-item">
+                                    <div class="setting-info">
+                                        <div class="setting-label">Emails de résumé</div>
+                                        <div class="setting-description">Résumé hebdomadaire de l'activité</div>
+                                    </div>
+                                    <div class="toggle-switch active" onclick="toggleSetting(this)"></div>
+                                </div>
+                                
+                                <div class="preference-item">
+                                    <div class="setting-info">
+                                        <div class="setting-label">Mises à jour système</div>
+                                        <div class="setting-description">Notifications des nouvelles fonctionnalités</div>
+                                    </div>
+                                    <div class="toggle-switch" onclick="toggleSetting(this)"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Section Préférences -->
+                    <div class="settings-section" id="preferences">
+                        <div class="section-title">⚙️ Préférences d'utilisation</div>
+                        
+                        <div class="settings-group">
+                            <div class="group-title">
+                                <span>🎨</span>
+                                <span>Interface</span>
+                            </div>
+                            
+                            <div class="setting-item">
+                                <div class="setting-info">
+                                    <div class="setting-label">Thème</div>
+                                    <div class="setting-description">Apparence de l'interface</div>
+                                </div>
+                                <div class="setting-control">
+                                    <select class="form-select">
+                                        <option>Clair</option>
+                                        <option>Sombre</option>
+                                        <option>Automatique</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <div class="setting-item">
+                                <div class="setting-info">
+                                    <div class="setting-label">Langue</div>
+                                    <div class="setting-description">Langue de l'interface</div>
+                                </div>
+                                <div class="setting-control">
+                                    <select class="form-select">
+                                        <option>Français</option>
+                                        <option>English</option>
+                                        <option>Español</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <div class="setting-item">
+                                <div class="setting-info">
+                                    <div class="setting-label">Densité d'affichage</div>
+                                    <div class="setting-description">Espacement des éléments</div>
+                                </div>
+                                <div class="setting-control">
+                                    <select class="form-select">
+                                        <option>Normale</option>
+                                        <option>Compacte</option>
+                                        <option>Confortable</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="settings-group">
+                            <div class="group-title">
+                                <span>📝</span>
+                                <span>Prescriptions</span>
+                            </div>
+                            
+                            <div class="setting-item">
+                                <div class="setting-info">
+                                    <div class="setting-label">Signature électronique automatique</div>
+                                    <div class="setting-description">Signer automatiquement les prescriptions validées</div>
+                                </div>
+                                <div class="toggle-switch active" onclick="toggleSetting(this)"></div>
+                            </div>
+                            
+                            <div class="setting-item">
+                                <div class="setting-info">
+                                    <div class="setting-label">Vérification IA obligatoire</div>
+                                    <div class="setting-description">Exiger la validation IA avant prescription</div>
+                                </div>
+                                <div class="toggle-switch active" onclick="toggleSetting(this)"></div>
+                            </div>
+                            
+                            <div class="setting-item">
+                                <div class="setting-info">
+                                    <div class="setting-label">Modèles de prescription</div>
+                                    <div class="setting-description">Utiliser des modèles prédéfinis</div>
+                                </div>
+                                <div class="toggle-switch" onclick="toggleSetting(this)"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Section Données -->
+                    <div class="settings-section" id="data">
+                        <div class="section-title">📊 Gestion des données</div>
+                        
+                        <div class="settings-group">
+                            <div class="group-title">
+                                <span>📤</span>
+                                <span>Export des données</span>
+                            </div>
+                            
+                            <div class="data-export">
+                                <div class="export-icon">📦</div>
+                                <h3>Exporter vos données</h3>
+                                <p>Téléchargez une copie de toutes vos données médicales</p>
+                                <div style="margin-top: var(--spacing-md);">
+                                    <button class="btn btn-primary" onclick="exportData('all')">
+                                        <span>📥</span>
+                                        Export complet
+                                    </button>
+                                    <button class="btn btn-outline" onclick="exportData('prescriptions')">
+                                        <span>📝</span>
+                                        Prescriptions uniquement
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="settings-group">
+                            <div class="group-title">
+                                <span>🗑️</span>
+                                <span>Zone de danger</span>
+                            </div>
+                            
+                            <div class="danger-zone">
+                                <div class="danger-title">
+                                    <span>⚠️</span>
+                                    <span>Actions irréversibles</span>
+                                </div>
+                                <p style="margin-bottom: var(--spacing-md); color: var(--text-gray);">
+                                    Ces actions sont définitives et ne peuvent pas être annulées.
+                                </p>
+                                <div class="danger-actions">
+                                    <button class="btn btn-danger btn-small" onclick="clearHistory()">
+                                        <span>🗑️</span>
+                                        Effacer l'historique
+                                    </button>
+                                    <button class="btn btn-danger btn-small" onclick="deleteAccount()">
+                                        <span>❌</span>
+                                        Supprimer le compte
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <!-- Overlay mobile -->
+    <div class="mobile-overlay"></div>
+    
+    <script src="../js/main.js"></script>
+    <script>
+        // Scripts spécifiques aux paramètres
+        function showSettingsSection(sectionId) {
+            // Masquer toutes les sections
+            const sections = document.querySelectorAll('.settings-section');
+            sections.forEach(section => section.classList.remove('active'));
+            
+            // Désactiver tous les onglets
+            const tabs = document.querySelectorAll('.settings-tab');
+            tabs.forEach(tab => tab.classList.remove('active'));
+            
+            // Activer la section et l'onglet sélectionnés
+            document.getElementById(sectionId).classList.add('active');
+            event.target.closest('.settings-tab').classList.add('active');
+        }
+        
+        function toggleSetting(toggle) {
+            toggle.classList.toggle('active');
+            const isActive = toggle.classList.contains('active');
+            
+            // Trouver le label du paramètre
+            const settingItem = toggle.closest('.setting-item, .preference-item');
+            const label = settingItem.querySelector('.setting-label').textContent;
+            
+            OrdoMed.toast.show(`${label}: ${isActive ? 'Activé' : 'Désactivé'}`, 'info');
+        }
+        
+        function uploadAvatar() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = 'image/*';
+            input.onchange = function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    OrdoMed.toast.show('Photo de profil mise à jour', 'success');
+                }
+            };
+            input.click();
+        }
+        
+        function saveProfile() {
+            OrdoMed.toast.show('Profil sauvegardé avec succès', 'success');
+        }
+        
+        function changePassword() {
+            // Ici on pourrait ouvrir une modal pour changer le mot de passe
+            OrdoMed.toast.show('Ouverture du formulaire de changement de mot de passe', 'info');
+        }
+        
+        function manage2FA(type) {
+            if (type === 'app') {
+                OrdoMed.toast.show('Gestion de l\'authentification par application', 'info');
+            } else if (type === 'sms') {
+                OrdoMed.toast.show('Configuration de l\'authentification par SMS', 'info');
+            }
+        }
+        
+        function revokeSession(sessionId) {
+            if (confirm('Êtes-vous sûr de vouloir révoquer cette session ?')) {
+                OrdoMed.toast.show('Session révoquée avec succès', 'success');
+            }
+        }
+        
+        function exportData(type) {
+            OrdoMed.toast.show(`Export ${type} en cours...`, 'info');
+            
+            setTimeout(() => {
+                OrdoMed.toast.show(`Export ${type} terminé`, 'success');
+            }, 2000);
+        }
+        
+        function clearHistory() {
+            if (confirm('Êtes-vous sûr de vouloir effacer tout l\'historique ? Cette action est irréversible.')) {
+                OrdoMed.toast.show('Historique effacé', 'warning');
+            }
+        }
+        
+        function deleteAccount() {
+            if (confirm('ATTENTION: Êtes-vous sûr de vouloir supprimer définitivement votre compte ? Toutes vos données seront perdues.')) {
+                if (confirm('Cette action est IRRÉVERSIBLE. Confirmez-vous la suppression ?')) {
+                    OrdoMed.toast.show('Suppression du compte en cours...', 'error');
+                }
+            }
+        }
+        
+        // Initialisation
+        document.addEventListener('DOMContentLoaded', function() {
+            // Animation d'apparition des sections
+            const sections = document.querySelectorAll('.settings-section');
+            sections.forEach(section => {
+                section.style.opacity = '0';
+                section.style.transform = 'translateY(20px)';
+                section.style.transition = 'all 0.3s ease';
+            });
+            
+            // Afficher la première section
+            setTimeout(() => {
+                const activeSection = document.querySelector('.settings-section.active');
+                if (activeSection) {
+                    activeSection.style.opacity = '1';
+                    activeSection.style.transform = 'translateY(0)';
+                }
+            }, 100);
+            
+            // Observer pour animer les sections lors du changement
+            const observer = new MutationObserver(function(mutations) {
+                mutations.forEach(function(mutation) {
+                    if (mutation.type === 'attributes' && mutation.attributeName === 'class') {
+                        const section = mutation.target;
+                        if (section.classList.contains('active')) {
+                            section.style.opacity = '1';
+                            section.style.transform = 'translateY(0)';
+                        } else {
+                            section.style.opacity = '0';
+                            section.style.transform = 'translateY(20px)';
+                        }
+                    }
+                });
+            });
+            
+            sections.forEach(section => {
+                observer.observe(section, { attributes: true });
+            });
+        });
+    </script>
+</body>
+</html>
+

@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OrdoMed - Connexion</title>
+    <link rel="stylesheet" href="css/variables.css">
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <style>
+        /* Styles spécifiques à la page de connexion */
+        .auth-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, var(--primary-blue) 0%, var(--mint-green) 100%);
+            padding: var(--spacing-md);
+        }
+        
+        .auth-card {
+            background: var(--pure-white);
+            border-radius: var(--border-radius-large);
+            box-shadow: var(--shadow-large);
+            padding: var(--spacing-xxl);
+            width: 100%;
+            max-width: 450px;
+            text-align: center;
+        }
+        
+        .auth-logo {
+            font-size: 48px;
+            color: var(--primary-blue);
+            margin-bottom: var(--spacing-md);
+        }
+        
+        .auth-title {
+            font-size: var(--font-size-h2);
+            color: var(--dark-gray);
+            margin-bottom: var(--spacing-xs);
+        }
+        
+        .auth-subtitle {
+            color: var(--text-gray);
+            margin-bottom: var(--spacing-xl);
+        }
+        
+        .auth-form {
+            text-align: left;
+        }
+        
+        .auth-form .form-group {
+            margin-bottom: var(--spacing-lg);
+        }
+        
+        .auth-options {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-lg);
+            font-size: var(--font-size-small);
+        }
+        
+        .remember-me {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-xs);
+        }
+        
+        .forgot-password {
+            color: var(--primary-blue);
+            text-decoration: none;
+        }
+        
+        .forgot-password:hover {
+            text-decoration: underline;
+        }
+        
+        .auth-divider {
+            margin: var(--spacing-xl) 0;
+            text-align: center;
+            position: relative;
+            color: var(--text-gray);
+            font-size: var(--font-size-small);
+        }
+        
+        .auth-divider::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: var(--border-gray);
+            z-index: 1;
+        }
+        
+        .auth-divider span {
+            background: var(--pure-white);
+            padding: 0 var(--spacing-md);
+            position: relative;
+            z-index: 2;
+        }
+        
+        .auth-2fa {
+            background: var(--light-gray);
+            border-radius: var(--border-radius);
+            padding: var(--spacing-md);
+            margin-bottom: var(--spacing-lg);
+            text-align: center;
+        }
+        
+        .auth-footer {
+            margin-top: var(--spacing-xl);
+            text-align: center;
+            font-size: var(--font-size-small);
+            color: var(--text-gray);
+        }
+        
+        .security-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--spacing-xs);
+            background: rgba(26, 188, 156, 0.1);
+            color: var(--mint-green);
+            padding: var(--spacing-xs) var(--spacing-sm);
+            border-radius: var(--border-radius-small);
+            font-size: var(--font-size-small);
+            font-weight: 500;
+            margin-top: var(--spacing-md);
+        }
+        
+        @media (max-width: 768px) {
+            .auth-card {
+                padding: var(--spacing-lg);
+                margin: var(--spacing-md);
+            }
+            
+            .auth-options {
+                flex-direction: column;
+                gap: var(--spacing-sm);
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="auth-logo">🏥</div>
+            <h1 class="auth-title">OrdoMed</h1>
+            <p class="auth-subtitle">Plateforme médicale intelligente pour professionnels de santé</p>
+            
+            <form class="auth-form" id="loginForm">
+                <div class="form-group">
+                    <label for="email" class="form-label required">Adresse email</label>
+                    <input type="email" id="email" name="email" class="form-input" placeholder="votre.email@hopital.fr" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="password" class="form-label required">Mot de passe</label>
+                    <input type="password" id="password" name="password" class="form-input" placeholder="••••••••" required>
+                </div>
+                
+                <div class="auth-options">
+                    <label class="remember-me">
+                        <input type="checkbox" id="remember" name="remember">
+                        <span>Se souvenir de moi</span>
+                    </label>
+                    <a href="#" class="forgot-password">Mot de passe oublié ?</a>
+                </div>
+                
+                <button type="submit" class="btn btn-primary" style="width: 100%;">
+                    Se connecter
+                </button>
+            </form>
+            
+            <div class="auth-divider">
+                <span>ou</span>
+            </div>
+            
+            <div class="auth-2fa">
+                <h4 style="margin-bottom: var(--spacing-sm); color: var(--dark-gray);">Authentification à deux facteurs</h4>
+                <p style="margin-bottom: var(--spacing-md); font-size: var(--font-size-small);">
+                    Saisissez le code de votre application d'authentification
+                </p>
+                <div class="form-group">
+                    <input type="text" class="form-input" placeholder="000000" maxlength="6" style="text-align: center; font-size: 18px; letter-spacing: 2px;">
+                </div>
+                <button type="button" class="btn btn-outline" style="width: 100%;">
+                    Vérifier le code
+                </button>
+            </div>
+            
+            <div class="security-badge">
+                🔒 Connexion sécurisée SSL
+            </div>
+            
+            <div class="auth-footer">
+                <p>En vous connectant, vous acceptez nos conditions d'utilisation et notre politique de confidentialité RGPD.</p>
+                <p style="margin-top: var(--spacing-sm);">
+                    <strong>Version 2.1.0</strong> • Support technique: support@ordomed.fr
+                </p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal de récupération de mot de passe -->
+    <div class="modal-overlay" id="forgotPasswordModal">
+        <div class="modal" style="max-width: 500px;">
+            <div class="modal-header">
+                <h3 class="modal-title">Récupération de mot de passe</h3>
+                <button class="modal-close" onclick="OrdoMed.modal.close('forgotPasswordModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>Saisissez votre adresse email pour recevoir un lien de réinitialisation.</p>
+                <div class="form-group">
+                    <label for="resetEmail" class="form-label">Adresse email</label>
+                    <input type="email" id="resetEmail" class="form-input" placeholder="votre.email@hopital.fr">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-ghost" onclick="OrdoMed.modal.close('forgotPasswordModal')">Annuler</button>
+                <button class="btn btn-primary" onclick="resetPassword()">Envoyer le lien</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/main.js"></script>
+    <script>
+        // Scripts spécifiques à la page de connexion
+        document.addEventListener('DOMContentLoaded', function() {
+            // Gestion du lien "Mot de passe oublié"
+            document.querySelector('.forgot-password').addEventListener('click', function(e) {
+                e.preventDefault();
+                OrdoMed.modal.open('forgotPasswordModal');
+            });
+            
+            // Gestion de la soumission du formulaire de connexion
+            document.getElementById('loginForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                if (OrdoMed.form.validate(this)) {
+                    // Simulation de connexion
+                    const email = document.getElementById('email').value;
+                    const password = document.getElementById('password').value;
+                    
+                    // Affichage du spinner de chargement
+                    const submitBtn = this.querySelector('button[type="submit"]');
+                    const originalText = submitBtn.innerHTML;
+                    submitBtn.innerHTML = '<div class="spinner"></div> Connexion...';
+                    submitBtn.disabled = true;
+                    
+                    setTimeout(() => {
+                        if (email && password) {
+                            // Redirection vers le tableau de bord
+                            window.location.href = 'pages/dashboard.html';
+                        } else {
+                            OrdoMed.toast.show('Identifiants incorrects', 'error');
+                            submitBtn.innerHTML = originalText;
+                            submitBtn.disabled = false;
+                        }
+                    }, 2000);
+                }
+            });
+            
+            // Animation d'entrée
+            setTimeout(() => {
+                document.querySelector('.auth-card').style.transform = 'scale(1)';
+                document.querySelector('.auth-card').style.opacity = '1';
+            }, 100);
+        });
+        
+        function resetPassword() {
+            const email = document.getElementById('resetEmail').value;
+            if (email) {
+                OrdoMed.toast.show('Lien de réinitialisation envoyé à ' + email, 'success');
+                OrdoMed.modal.close('forgotPasswordModal');
+            } else {
+                OrdoMed.toast.show('Veuillez saisir une adresse email', 'error');
+            }
+        }
+        
+        // Style initial pour l'animation
+        document.querySelector('.auth-card').style.transform = 'scale(0.9)';
+        document.querySelector('.auth-card').style.opacity = '0';
+        document.querySelector('.auth-card').style.transition = 'all 0.3s ease';
+    </script>
+</body>
+</html>
+

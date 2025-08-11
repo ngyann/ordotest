@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="OrDoMed - Services d'Urgence">
+    <meta name="author" content="OrDoMed Team">
+    <title>OrDoMed - Services d'Urgence</title>
+    
+    <!-- CSS Global -->
+    <link rel="stylesheet" href="../../../assets/css/global.css">
+    
+    <!-- CSS Spécifique à la page -->
+    <link rel="stylesheet" href="uc008_emergency_services.css">
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="../../../assets/images/favicon.ico">
+    
+    <!-- Meta tags pour PWA -->
+    <meta name="theme-color" content="#007BFF">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+</head>
+<body>
+    <!-- Header Navigation -->
+    <header class="navbar emergency-header" id="main-header">
+        <div class="container">
+            <nav class="d-flex justify-between align-center">
+                <div class="nav-left d-flex align-center gap-md">
+                    <button class="btn-icon" onclick="goBack()">
+                        <i class="fas fa-arrow-left"></i>
+                    </button>
+                    <div class="navbar-brand">
+                        <i class="fas fa-heartbeat"></i>
+                        OrDoMed
+                    </div>
+                </div>
+                <div class="nav-actions d-flex align-center gap-sm">
+                    <button class="btn-icon emergency-call" onclick="callEmergency()">
+                        <i class="fas fa-phone"></i>
+                    </button>
+                    <button class="btn-icon" onclick="showMenu()">
+                        <i class="fas fa-ellipsis-v"></i>
+                    </button>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Contenu principal -->
+    <main class="main-content" id="main-content">
+        <div class="container">
+            <!-- En-tête d'urgence -->
+            <section class="emergency-header-section">
+                <div class="emergency-alert">
+                    <div class="alert-icon">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <div class="alert-content">
+                        <h1 class="alert-title">Services d'Urgence</h1>
+                        <p class="alert-subtitle">En cas d'urgence vitale, appelez immédiatement le 15 (SAMU)</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Numéros d'urgence -->
+            <section class="emergency-numbers">
+                <h2 class="section-title">
+                    <i class="fas fa-phone-alt"></i>
+                    Numéros d'urgence
+                </h2>
+                
+                <div class="emergency-grid">
+                    <button class="emergency-card urgent" onclick="callNumber('15')">
+                        <div class="emergency-icon">
+                            <i class="fas fa-ambulance"></i>
+                        </div>
+                        <div class="emergency-info">
+                            <h3 class="emergency-title">SAMU</h3>
+                            <p class="emergency-number">15</p>
+                            <p class="emergency-description">Urgences médicales</p>
+                        </div>
+                        <div class="call-indicator">
+                            <i class="fas fa-phone"></i>
+                        </div>
+                    </button>
+
+                    <button class="emergency-card urgent" onclick="callNumber('18')">
+                        <div class="emergency-icon">
+                            <i class="fas fa-fire-extinguisher"></i>
+                        </div>
+                        <div class="emergency-info">
+                            <h3 class="emergency-title">Pompiers</h3>
+                            <p class="emergency-number">18</p>
+                            <p class="emergency-description">Incendies, accidents</p>
+                        </div>
+                        <div class="call-indicator">
+                            <i class="fas fa-phone"></i>
+                        </div>
+                    </button>
+
+                    <button class="emergency-card urgent" onclick="callNumber('17')">
+                        <div class="emergency-icon">
+                            <i class="fas fa-shield-alt"></i>
+                        </div>
+                        <div class="emergency-info">
+                            <h3 class="emergency-title">Police</h3>
+                            <p class="emergency-number">17</p>
+                            <p class="emergency-description">Urgences sécuritaires</p>
+                        </div>
+                        <div class="call-indicator">
+                            <i class="fas fa-phone"></i>
+                        </div>
+                    </button>
+
+                    <button class="emergency-card" onclick="callNumber('112')">
+                        <div class="emergency-icon">
+                            <i class="fas fa-globe-europe"></i>
+                        </div>
+                        <div class="emergency-info">
+                            <h3 class="emergency-title">Urgences UE</h3>
+                            <p class="emergency-number">112</p>
+                            <p class="emergency-description">Numéro européen</p>
+                        </div>
+                        <div class="call-indicator">
+                            <i class="fas fa-phone"></i>
+                        </div>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Services d'urgence -->
+            <section class="emergency-services">
+                <h2 class="section-title">
+                    <i class="fas fa-hand-holding-medical"></i>
+                    Services disponibles
+                </h2>
+                
+                <div class="services-grid">
+                    <!-- Demande d'ambulance -->
+                    <div class="service-card priority">
+                        <div class="service-header">
+                            <div class="service-icon">
+                                <i class="fas fa-ambulance"></i>
+                            </div>
+                            <h3 class="service-title">Demander une ambulance</h3>
+                        </div>
+                        
+                        <p class="service-description">
+                            Service d'ambulance privée pour transport médical non urgent
+                        </p>
+                        
+                        <div class="service-features">
+                            <span class="feature-tag">
+                                <i class="fas fa-clock"></i>
+                                Disponible 24h/24
+                            </span>
+                            <span class="feature-tag">
+                                <i class="fas fa-map-marker-alt"></i>
+                                Géolocalisation
+                            </span>
+                        </div>
+                        
+                        <button class="btn btn-primary btn-full" onclick="requestAmbulance()">
+                            <i class="fas fa-ambulance"></i>
+                            Demander une ambulance
+                        </button>
+                    </div>
+
+                    <!-- Prélèvement à domicile -->
+                    <div class="service-card">
+                        <div class="service-header">
+                            <div class="service-icon">
+                                <i class="fas fa-home"></i>
+                            </div>
+                            <h3 class="service-title">Prélèvement à domicile</h3>
+                        </div>
+                        
+                        <p class="service-description">
+                            Prise de sang et analyses médicales directement chez vous
+                        </p>
+                        
+                        <div class="service-features">
+                            <span class="feature-tag">
+                                <i class="fas fa-calendar"></i>
+                                Sur rendez-vous
+                            </span>
+                            <span class="feature-tag">
+                                <i class="fas fa-vial"></i>
+                                Tous types d'analyses
+                            </span>
+                        </div>
+                        
+                        <button class="btn btn-primary btn-full" onclick="requestHomeSampling()">
+                            <i class="fas fa-calendar-plus"></i>
+                            Prendre rendez-vous
+                        </button>
+                    </div>
+
+                    <!-- Téléconsultation d'urgence -->
+                    <div class="service-card">
+                        <div class="service-header">
+                            <div class="service-icon">
+                                <i class="fas fa-video"></i>
+                            </div>
+                            <h3 class="service-title">Téléconsultation d'urgence</h3>
+                        </div>
+                        
+                        <p class="service-description">
+                            Consultation médicale immédiate par vidéo avec un médecin
+                        </p>
+                        
+                        <div class="service-features">
+                            <span class="feature-tag">
+                                <i class="fas fa-clock"></i>
+                                Immédiat
+                            </span>
+                            <span class="feature-tag">
+                                <i class="fas fa-user-md"></i>
+                                Médecin généraliste
+                            </span>
+                        </div>
+                        
+                        <button class="btn btn-success btn-full" onclick="startTeleconsultation()">
+                            <i class="fas fa-video"></i>
+                            Démarrer consultation
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Carte des pharmacies -->
+            <section class="pharmacy-section">
+                <div class="section-header">
+                    <h2 class="section-title">
+                        <i class="fas fa-map-marker-alt"></i>
+                        Pharmacies de garde
+                    </h2>
+                    <button class="btn btn-outline btn-sm" onclick="refreshMap()">
+                        <i class="fas fa-sync-alt"></i>
+                        Actualiser
+                    </button>
+                </div>
+                
+                <!-- Carte Google Maps simulée -->
+                <div class="map-container">
+                    <div class="map-placeholder" id="pharmacy-map">
+                        <div class="map-overlay">
+                            <div class="map-controls">
+                                <button class="map-control" onclick="centerOnUser()">
+                                    <i class="fas fa-crosshairs"></i>
+                                </button>
+                                <button class="map-control" onclick="toggleMapType()">
+                                    <i class="fas fa-layer-group"></i>
+                                </button>
+                            </div>
+                            
+                            <div class="map-content">
+                                <div class="location-marker user-location">
+                                    <i class="fas fa-user"></i>
+                                </div>
+                                
+                                <div class="location-marker pharmacy-marker" style="top: 30%; left: 60%;" onclick="showPharmacyInfo('pharmacy-1')">
+                                    <i class="fas fa-plus"></i>
+                                </div>
+                                
+                                <div class="location-marker pharmacy-marker" style="top: 70%; left: 40%;" onclick="showPharmacyInfo('pharmacy-2')">
+                                    <i class="fas fa-plus"></i>
+                                </div>
+                                
+                                <div class="location-marker pharmacy-marker" style="top: 50%; left: 80%;" onclick="showPharmacyInfo('pharmacy-3')">
+                                    <i class="fas fa-plus"></i>
+                                </div>
+                            </div>
+                            
+                            <div class="map-info">
+                                <p><i class="fas fa-info-circle"></i> Cliquez sur les marqueurs pour plus d'informations</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Liste des pharmacies -->
+                <div class="pharmacy-list">
+                    <div class="pharmacy-item" onclick="selectPharmacy('pharmacy-1')">
+                        <div class="pharmacy-info">
+                            <h4 class="pharmacy-name">Pharmacie de la Paix</h4>
+                            <p class="pharmacy-address">
+                                <i class="fas fa-map-marker-alt"></i>
+                                15 Rue de la Paix, 75001 Paris
+                            </p>
+                            <div class="pharmacy-status">
+                                <span class="status-badge open">
+                                    <i class="fas fa-clock"></i>
+                                    Ouverte jusqu'à 22h
+                                </span>
+                                <span class="distance">0.8 km</span>
+                            </div>
+                        </div>
+                        <div class="pharmacy-actions">
+                            <button class="btn btn-outline btn-sm" onclick="callPharmacy(event, '+33123456789')">
+                                <i class="fas fa-phone"></i>
+                            </button>
+                            <button class="btn btn-primary btn-sm" onclick="getDirections(event, 'pharmacy-1')">
+                                <i class="fas fa-directions"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="pharmacy-item" onclick="selectPharmacy('pharmacy-2')">
+                        <div class="pharmacy-info">
+                            <h4 class="pharmacy-name">Pharmacie du Centre</h4>
+                            <p class="pharmacy-address">
+                                <i class="fas fa-map-marker-alt"></i>
+                                42 Avenue des Champs-Élysées, 75008 Paris
+                            </p>
+                            <div class="pharmacy-status">
+                                <span class="status-badge guard">
+                                    <i class="fas fa-shield-alt"></i>
+                                    Pharmacie de garde
+                                </span>
+                                <span class="distance">1.2 km</span>
+                            </div>
+                        </div>
+                        <div class="pharmacy-actions">
+                            <button class="btn btn-outline btn-sm" onclick="callPharmacy(event, '+33123456790')">
+                                <i class="fas fa-phone"></i>
+                            </button>
+                            <button class="btn btn-primary btn-sm" onclick="getDirections(event, 'pharmacy-2')">
+                                <i class="fas fa-directions"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="pharmacy-item" onclick="selectPharmacy('pharmacy-3')">
+                        <div class="pharmacy-info">
+                            <h4 class="pharmacy-name">Pharmacie Saint-Germain</h4>
+                            <p class="pharmacy-address">
+                                <i class="fas fa-map-marker-alt"></i>
+                                8 Boulevard Saint-Germain, 75005 Paris
+                            </p>
+                            <div class="pharmacy-status">
+                                <span class="status-badge closed">
+                                    <i class="fas fa-times"></i>
+                                    Fermée - Ouvre à 8h
+                                </span>
+                                <span class="distance">2.1 km</span>
+                            </div>
+                        </div>
+                        <div class="pharmacy-actions">
+                            <button class="btn btn-outline btn-sm" onclick="callPharmacy(event, '+33123456791')">
+                                <i class="fas fa-phone"></i>
+                            </button>
+                            <button class="btn btn-primary btn-sm" onclick="getDirections(event, 'pharmacy-3')">
+                                <i class="fas fa-directions"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Informations importantes -->
+            <section class="emergency-info">
+                <h2 class="section-title">
+                    <i class="fas fa-info-circle"></i>
+                    Informations importantes
+                </h2>
+                
+                <div class="info-cards">
+                    <div class="info-card">
+                        <div class="info-icon">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                        <div class="info-content">
+                            <h4>Quand appeler le 15 ?</h4>
+                            <ul>
+                                <li>Perte de connaissance</li>
+                                <li>Difficultés respiratoires</li>
+                                <li>Douleur thoracique intense</li>
+                                <li>Hémorragie importante</li>
+                                <li>Brûlures étendues</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="info-card">
+                        <div class="info-icon">
+                            <i class="fas fa-first-aid"></i>
+                        </div>
+                        <div class="info-content">
+                            <h4>Gestes de premiers secours</h4>
+                            <ul>
+                                <li>Position latérale de sécurité</li>
+                                <li>Massage cardiaque</li>
+                                <li>Défibrillation</li>
+                                <li>Arrêt d'hémorragie</li>
+                                <li>Manœuvre de Heimlich</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="info-card">
+                        <div class="info-icon">
+                            <i class="fas fa-user-md"></i>
+                        </div>
+                        <div class="info-content">
+                            <h4>Informations à communiquer</h4>
+                            <ul>
+                                <li>Votre localisation précise</li>
+                                <li>Nature de l'urgence</li>
+                                <li>État de la victime</li>
+                                <li>Votre nom et numéro</li>
+                                <li>Gestes déjà effectués</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Modal d'information pharmacie -->
+    <div class="modal-overlay" id="pharmacy-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="pharmacy-modal-title">Pharmacie de la Paix</h3>
+                <button type="button" class="modal-close" onclick="closePharmacyModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="modal-body" id="pharmacy-modal-body">
+                <div class="pharmacy-details">
+                    <p class="pharmacy-address">
+                        <i class="fas fa-map-marker-alt"></i>
+                        15 Rue de la Paix, 75001 Paris
+                    </p>
+                    
+                    <div class="pharmacy-hours">
+                        <h4><i class="fas fa-clock"></i> Horaires</h4>
+                        <ul>
+                            <li>Lundi - Vendredi : 8h00 - 20h00</li>
+                            <li>Samedi : 9h00 - 19h00</li>
+                            <li>Dimanche : 10h00 - 18h00</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="pharmacy-services">
+                        <h4><i class="fas fa-hand-holding-medical"></i> Services</h4>
+                        <div class="services-tags">
+                            <span class="service-tag">Ordonnances</span>
+                            <span class="service-tag">Conseil pharmaceutique</span>
+                            <span class="service-tag">Matériel médical</span>
+                            <span class="service-tag">Tests COVID</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="modal-actions">
+                <button class="btn btn-outline" onclick="callPharmacy(event, '+33123456789')">
+                    <i class="fas fa-phone"></i>
+                    Appeler
+                </button>
+                <button class="btn btn-primary" onclick="getDirections(event, 'pharmacy-1')">
+                    <i class="fas fa-directions"></i>
+                    Itinéraire
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts JavaScript -->
+    <script>
+        // Variables globales
+        let userLocation = null;
+
+        // Gestion des appels d'urgence
+        function callEmergency() {
+            if (confirm('Appeler les services d\'urgence (15) ?')) {
+                callNumber('15');
+            }
+        }
+
+        function callNumber(number) {
+            if (confirm(`Appeler le ${number} ?`)) {
+                window.location.href = `tel:${number}`;
+                showNotification(`Appel vers le ${number}`, 'info');
+            }
+        }
+
+        // Services d'urgence
+        function requestAmbulance() {
+            if (confirm('Demander une ambulance ? Cette action enverra votre localisation.')) {
+                showNotification('Demande d\'ambulance envoyée', 'success');
+                // Ici, intégration avec le service d'ambulance
+            }
+        }
+
+        function requestHomeSampling() {
+            showNotification('Redirection vers la prise de rendez-vous...', 'info');
+            // Ici, redirection vers le système de prise de rendez-vous
+        }
+
+        function startTeleconsultation() {
+            showNotification('Connexion à un médecin...', 'info');
+            // Ici, démarrage de la téléconsultation
+        }
+
+        // Gestion de la carte
+        function refreshMap() {
+            showNotification('Actualisation de la carte...', 'info');
+            // Simulation de l'actualisation
+            setTimeout(() => {
+                showNotification('Carte mise à jour', 'success');
+            }, 1500);
+        }
+
+        function centerOnUser() {
+            if (navigator.geolocation) {
+                showNotification('Localisation en cours...', 'info');
+                navigator.geolocation.getCurrentPosition(
+                    function(position) {
+                        userLocation = {
+                            lat: position.coords.latitude,
+                            lng: position.coords.longitude
+                        };
+                        showNotification('Position centrée', 'success');
+                    },
+                    function(error) {
+                        showNotification('Impossible de vous localiser', 'error');
+                    }
+                );
+            } else {
+                showNotification('Géolocalisation non supportée', 'error');
+            }
+        }
+
+        function toggleMapType() {
+            showNotification('Changement de vue de la carte', 'info');
+        }
+
+        // Gestion des pharmacies
+        function showPharmacyInfo(pharmacyId) {
+            const pharmacyData = {
+                'pharmacy-1': {
+                    name: 'Pharmacie de la Paix',
+                    address: '15 Rue de la Paix, 75001 Paris',
+                    phone: '+33123456789'
+                },
+                'pharmacy-2': {
+                    name: 'Pharmacie du Centre',
+                    address: '42 Avenue des Champs-Élysées, 75008 Paris',
+                    phone: '+33123456790'
+                },
+                'pharmacy-3': {
+                    name: 'Pharmacie Saint-Germain',
+                    address: '8 Boulevard Saint-Germain, 75005 Paris',
+                    phone: '+33123456791'
+                }
+            };
+
+            const pharmacy = pharmacyData[pharmacyId];
+            if (pharmacy) {
+                document.getElementById('pharmacy-modal-title').textContent = pharmacy.name;
+                document.getElementById('pharmacy-modal').classList.add('active');
+            }
+        }
+
+        function closePharmacyModal() {
+            document.getElementById('pharmacy-modal').classList.remove('active');
+        }
+
+        function selectPharmacy(pharmacyId) {
+            showNotification(`Pharmacie ${pharmacyId} sélectionnée`, 'info');
+        }
+
+        function callPharmacy(event, phoneNumber) {
+            event.stopPropagation();
+            if (confirm(`Appeler la pharmacie (${phoneNumber}) ?`)) {
+                window.location.href = `tel:${phoneNumber}`;
+            }
+        }
+
+        function getDirections(event, pharmacyId) {
+            event.stopPropagation();
+            showNotification('Ouverture de l\'itinéraire...', 'info');
+            // Ici, ouverture de l'application de navigation
+        }
+
+        // Fonctions utilitaires
+        function goBack() {
+            window.history.back();
+        }
+
+        function showMenu() {
+            showNotification('Menu en cours de développement', 'info');
+        }
+
+        function showNotification(message, type) {
+            console.log(`${type}: ${message}`);
+            // Ici, vous pourriez intégrer un système de notification plus sophistiqué
+        }
+
+        // Fermer le modal en cliquant à l'extérieur
+        document.getElementById('pharmacy-modal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closePharmacyModal();
+            }
+        });
+
+        // Initialisation
+        document.addEventListener('DOMContentLoaded', function() {
+            // Demander la géolocalisation au chargement
+            centerOnUser();
+        });
+    </script>
+</body>
+</html>
+

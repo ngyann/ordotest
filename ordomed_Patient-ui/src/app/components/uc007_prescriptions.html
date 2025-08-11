@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="OrDoMed - Mes Prescriptions">
+    <meta name="author" content="OrDoMed Team">
+    <title>OrDoMed - Mes Prescriptions</title>
+    
+    <!-- CSS Global -->
+    <link rel="stylesheet" href="../../../assets/css/global.css">
+    
+    <!-- CSS Spécifique à la page -->
+    <link rel="stylesheet" href="uc007_prescriptions.css">
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="../../../assets/images/favicon.ico">
+    
+    <!-- Meta tags pour PWA -->
+    <meta name="theme-color" content="#007BFF">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+</head>
+<body>
+    <!-- Header Navigation -->
+    <header class="navbar" id="main-header">
+        <div class="container">
+            <nav class="d-flex justify-between align-center">
+                <div class="nav-left d-flex align-center gap-md">
+                    <button class="btn-icon" onclick="goBack()">
+                        <i class="fas fa-arrow-left"></i>
+                    </button>
+                    <div class="navbar-brand">
+                        <i class="fas fa-heartbeat"></i>
+                        OrDoMed
+                    </div>
+                </div>
+                <div class="nav-actions d-flex align-center gap-sm">
+                    <button class="btn-icon" onclick="searchPrescriptions()">
+                        <i class="fas fa-search"></i>
+                    </button>
+                    <button class="btn-icon" onclick="showFilters()">
+                        <i class="fas fa-filter"></i>
+                    </button>
+                    <button class="btn-icon" onclick="showMenu()">
+                        <i class="fas fa-ellipsis-v"></i>
+                    </button>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Contenu principal -->
+    <main class="main-content" id="main-content">
+        <div class="container">
+            <!-- En-tête de la page -->
+            <section class="page-header">
+                <h1 class="page-title">
+                    <i class="fas fa-prescription-bottle-alt"></i>
+                    Mes Prescriptions
+                </h1>
+                <p class="page-subtitle">Consultez et gérez vos ordonnances médicales</p>
+            </section>
+
+            <!-- Statistiques rapides -->
+            <section class="stats-section">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-prescription-bottle-alt"></i>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-number">12</span>
+                            <span class="stat-label">Ordonnances</span>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon active">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-number">3</span>
+                            <span class="stat-label">En cours</span>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon expired">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-number">1</span>
+                            <span class="stat-label">Expirée</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Filtres et tri -->
+            <section class="filters-section">
+                <div class="filters-container">
+                    <div class="filter-tabs">
+                        <button class="filter-tab active" onclick="filterPrescriptions('all')" data-filter="all">
+                            <i class="fas fa-list"></i>
+                            Toutes
+                        </button>
+                        <button class="filter-tab" onclick="filterPrescriptions('active')" data-filter="active">
+                            <i class="fas fa-clock"></i>
+                            En cours
+                        </button>
+                        <button class="filter-tab" onclick="filterPrescriptions('completed')" data-filter="completed">
+                            <i class="fas fa-check-circle"></i>
+                            Terminées
+                        </button>
+                        <button class="filter-tab" onclick="filterPrescriptions('expired')" data-filter="expired">
+                            <i class="fas fa-times-circle"></i>
+                            Expirées
+                        </button>
+                    </div>
+                    
+                    <div class="sort-container">
+                        <label for="sort-select" class="sort-label">Trier par :</label>
+                        <select id="sort-select" class="sort-select" onchange="sortPrescriptions()">
+                            <option value="date-desc">Plus récentes</option>
+                            <option value="date-asc">Plus anciennes</option>
+                            <option value="doctor">Médecin</option>
+                            <option value="status">Statut</option>
+                        </select>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Liste des prescriptions -->
+            <section class="prescriptions-section">
+                <div class="prescriptions-list" id="prescriptions-list">
+                    
+                    <!-- Prescription 1 - En cours -->
+                    <div class="prescription-card" data-status="active" data-date="2024-01-15">
+                        <div class="prescription-header">
+                            <div class="prescription-info">
+                                <h3 class="prescription-title">Ordonnance #ORD-2024-001</h3>
+                                <p class="prescription-date">
+                                    <i class="fas fa-calendar"></i>
+                                    Prescrite le 15 janvier 2024
+                                </p>
+                            </div>
+                            <div class="prescription-status">
+                                <span class="status-badge active">
+                                    <i class="fas fa-clock"></i>
+                                    En cours
+                                </span>
+                            </div>
+                        </div>
+                        
+                        <div class="prescription-doctor">
+                            <div class="doctor-avatar">
+                                <img src="https://via.placeholder.com/40x40/007BFF/FFFFFF?text=DM" alt="Dr. Martin">
+                            </div>
+                            <div class="doctor-details">
+                                <h4 class="doctor-name">Dr. Pierre Martin</h4>
+                                <p class="doctor-specialty">Médecin généraliste</p>
+                            </div>
+                        </div>
+                        
+                        <div class="prescription-medications">
+                            <h4 class="medications-title">
+                                <i class="fas fa-pills"></i>
+                                Médicaments prescrits (3)
+                            </h4>
+                            <div class="medications-list">
+                                <div class="medication-item">
+                                    <div class="medication-info">
+                                        <span class="medication-name">Doliprane 1000mg</span>
+                                        <span class="medication-dosage">1 comprimé 3 fois par jour</span>
+                                    </div>
+                                    <div class="medication-duration">7 jours</div>
+                                </div>
+                                <div class="medication-item">
+                                    <div class="medication-info">
+                                        <span class="medication-name">Amoxicilline 500mg</span>
+                                        <span class="medication-dosage">1 gélule 2 fois par jour</span>
+                                    </div>
+                                    <div class="medication-duration">5 jours</div>
+                                </div>
+                                <div class="medication-item">
+                                    <div class="medication-info">
+                                        <span class="medication-name">Sirop pour la toux</span>
+                                        <span class="medication-dosage">10ml 3 fois par jour</span>
+                                    </div>
+                                    <div class="medication-duration">10 jours</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="prescription-actions">
+                            <button class="btn btn-outline btn-sm" onclick="downloadPrescription('ORD-2024-001')">
+                                <i class="fas fa-download"></i>
+                                Télécharger
+                            </button>
+                            <button class="btn btn-outline btn-sm" onclick="printPrescription('ORD-2024-001')">
+                                <i class="fas fa-print"></i>
+                                Imprimer
+                            </button>
+                            <button class="btn btn-primary btn-sm" onclick="requestFollowUp('ORD-2024-001')">
+                                <i class="fas fa-user-md"></i>
+                                Demander suivi
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Prescription 2 - Terminée -->
+                    <div class="prescription-card" data-status="completed" data-date="2024-01-08">
+                        <div class="prescription-header">
+                            <div class="prescription-info">
+                                <h3 class="prescription-title">Ordonnance #ORD-2024-002</h3>
+                                <p class="prescription-date">
+                                    <i class="fas fa-calendar"></i>
+                                    Prescrite le 8 janvier 2024
+                                </p>
+                            </div>
+                            <div class="prescription-status">
+                                <span class="status-badge completed">
+                                    <i class="fas fa-check-circle"></i>
+                                    Terminée
+                                </span>
+                            </div>
+                        </div>
+                        
+                        <div class="prescription-doctor">
+                            <div class="doctor-avatar">
+                                <img src="https://via.placeholder.com/40x40/28A745/FFFFFF?text=DD" alt="Dr. Dubois">
+                            </div>
+                            <div class="doctor-details">
+                                <h4 class="doctor-name">Dr. Marie Dubois</h4>
+                                <p class="doctor-specialty">Cardiologue</p>
+                            </div>
+                        </div>
+                        
+                        <div class="prescription-medications">
+                            <h4 class="medications-title">
+                                <i class="fas fa-pills"></i>
+                                Médicaments prescrits (2)
+                            </h4>
+                            <div class="medications-list">
+                                <div class="medication-item">
+                                    <div class="medication-info">
+                                        <span class="medication-name">Lisinopril 10mg</span>
+                                        <span class="medication-dosage">1 comprimé par jour</span>
+                                    </div>
+                                    <div class="medication-duration">30 jours</div>
+                                </div>
+                                <div class="medication-item">
+                                    <div class="medication-info">
+                                        <span class="medication-name">Aspirine 75mg</span>
+                                        <span class="medication-dosage">1 comprimé par jour</span>
+                                    </div>
+                                    <div class="medication-duration">30 jours</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="prescription-actions">
+                            <button class="btn btn-outline btn-sm" onclick="downloadPrescription('ORD-2024-002')">
+                                <i class="fas fa-download"></i>
+                                Télécharger
+                            </button>
+                            <button class="btn btn-outline btn-sm" onclick="printPrescription('ORD-2024-002')">
+                                <i class="fas fa-print"></i>
+                                Imprimer
+                            </button>
+                            <button class="btn btn-success btn-sm" onclick="renewPrescription('ORD-2024-002')">
+                                <i class="fas fa-redo"></i>
+                                Renouveler
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Prescription 3 - Expirée -->
+                    <div class="prescription-card" data-status="expired" data-date="2023-12-20">
+                        <div class="prescription-header">
+                            <div class="prescription-info">
+                                <h3 class="prescription-title">Ordonnance #ORD-2023-045</h3>
+                                <p class="prescription-date">
+                                    <i class="fas fa-calendar"></i>
+                                    Prescrite le 20 décembre 2023
+                                </p>
+                            </div>
+                            <div class="prescription-status">
+                                <span class="status-badge expired">
+                                    <i class="fas fa-times-circle"></i>
+                                    Expirée
+                                </span>
+                            </div>
+                        </div>
+                        
+                        <div class="prescription-doctor">
+                            <div class="doctor-avatar">
+                                <img src="https://via.placeholder.com/40x40/FFC107/000000?text=DB" alt="Dr. Bernard">
+                            </div>
+                            <div class="doctor-details">
+                                <h4 class="doctor-name">Dr. Jean Bernard</h4>
+                                <p class="doctor-specialty">Ophtalmologue</p>
+                            </div>
+                        </div>
+                        
+                        <div class="prescription-medications">
+                            <h4 class="medications-title">
+                                <i class="fas fa-pills"></i>
+                                Médicaments prescrits (1)
+                            </h4>
+                            <div class="medications-list">
+                                <div class="medication-item">
+                                    <div class="medication-info">
+                                        <span class="medication-name">Collyre hydratant</span>
+                                        <span class="medication-dosage">2 gouttes 4 fois par jour</span>
+                                    </div>
+                                    <div class="medication-duration">15 jours</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="prescription-actions">
+                            <button class="btn btn-outline btn-sm" onclick="downloadPrescription('ORD-2023-045')">
+                                <i class="fas fa-download"></i>
+                                Télécharger
+                            </button>
+                            <button class="btn btn-outline btn-sm" onclick="printPrescription('ORD-2023-045')">
+                                <i class="fas fa-print"></i>
+                                Imprimer
+                            </button>
+                            <button class="btn btn-warning btn-sm" onclick="contactDoctor('dr-bernard')">
+                                <i class="fas fa-phone"></i>
+                                Contacter médecin
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Message si aucune prescription -->
+                <div class="empty-state" id="empty-state" style="display: none;">
+                    <div class="empty-icon">
+                        <i class="fas fa-prescription-bottle-alt"></i>
+                    </div>
+                    <h3 class="empty-title">Aucune prescription trouvée</h3>
+                    <p class="empty-description">Vous n'avez pas encore de prescriptions ou aucune ne correspond aux filtres sélectionnés.</p>
+                    <button class="btn btn-primary" onclick="findDoctor()">
+                        <i class="fas fa-user-md"></i>
+                        Trouver un médecin
+                    </button>
+                </div>
+            </section>
+
+            <!-- Actions rapides -->
+            <section class="quick-actions">
+                <h3 class="section-title">
+                    <i class="fas fa-bolt"></i>
+                    Actions rapides
+                </h3>
+                
+                <div class="actions-grid">
+                    <button class="action-card" onclick="uploadPrescription()">
+                        <div class="action-icon">
+                            <i class="fas fa-camera"></i>
+                        </div>
+                        <div class="action-content">
+                            <h4>Scanner ordonnance</h4>
+                            <p>Ajouter une nouvelle prescription</p>
+                        </div>
+                    </button>
+                    
+                    <button class="action-card" onclick="setReminders()">
+                        <div class="action-icon">
+                            <i class="fas fa-bell"></i>
+                        </div>
+                        <div class="action-content">
+                            <h4>Rappels médicaments</h4>
+                            <p>Configurer les notifications</p>
+                        </div>
+                    </button>
+                    
+                    <button class="action-card" onclick="findPharmacy()">
+                        <div class="action-icon">
+                            <i class="fas fa-map-marker-alt"></i>
+                        </div>
+                        <div class="action-content">
+                            <h4>Pharmacie proche</h4>
+                            <p>Localiser une pharmacie</p>
+                        </div>
+                    </button>
+                    
+                    <button class="action-card" onclick="exportPrescriptions()">
+                        <div class="action-icon">
+                            <i class="fas fa-file-export"></i>
+                        </div>
+                        <div class="action-content">
+                            <h4>Exporter historique</h4>
+                            <p>Télécharger toutes les ordonnances</p>
+                        </div>
+                    </button>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Scripts JavaScript -->
+    <script>
+        // Variables globales
+        let currentFilter = 'all';
+        let currentSort = 'date-desc';
+
+        // Gestion des filtres
+        function filterPrescriptions(filter) {
+            currentFilter = filter;
+            
+            // Mettre à jour l'interface des onglets
+            document.querySelectorAll('.filter-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelector(`[data-filter="${filter}"]`).classList.add('active');
+            
+            // Filtrer les prescriptions
+            const prescriptions = document.querySelectorAll('.prescription-card');
+            let visibleCount = 0;
+            
+            prescriptions.forEach(prescription => {
+                const status = prescription.dataset.status;
+                let shouldShow = false;
+                
+                switch (filter) {
+                    case 'all':
+                        shouldShow = true;
+                        break;
+                    case 'active':
+                        shouldShow = status === 'active';
+                        break;
+                    case 'completed':
+                        shouldShow = status === 'completed';
+                        break;
+                    case 'expired':
+                        shouldShow = status === 'expired';
+                        break;
+                }
+                
+                if (shouldShow) {
+                    prescription.style.display = 'block';
+                    visibleCount++;
+                } else {
+                    prescription.style.display = 'none';
+                }
+            });
+            
+            // Afficher/masquer l'état vide
+            const emptyState = document.getElementById('empty-state');
+            if (visibleCount === 0) {
+                emptyState.style.display = 'block';
+            } else {
+                emptyState.style.display = 'none';
+            }
+            
+            showNotification(`${visibleCount} prescription(s) affichée(s)`, 'info');
+        }
+
+        // Gestion du tri
+        function sortPrescriptions() {
+            currentSort = document.getElementById('sort-select').value;
+            const container = document.getElementById('prescriptions-list');
+            const prescriptions = Array.from(container.querySelectorAll('.prescription-card'));
+            
+            prescriptions.sort((a, b) => {
+                switch (currentSort) {
+                    case 'date-desc':
+                        return new Date(b.dataset.date) - new Date(a.dataset.date);
+                    case 'date-asc':
+                        return new Date(a.dataset.date) - new Date(b.dataset.date);
+                    case 'doctor':
+                        const doctorA = a.querySelector('.doctor-name').textContent;
+                        const doctorB = b.querySelector('.doctor-name').textContent;
+                        return doctorA.localeCompare(doctorB);
+                    case 'status':
+                        const statusA = a.dataset.status;
+                        const statusB = b.dataset.status;
+                        return statusA.localeCompare(statusB);
+                    default:
+                        return 0;
+                }
+            });
+            
+            // Réorganiser les éléments
+            prescriptions.forEach(prescription => {
+                container.appendChild(prescription);
+            });
+            
+            showNotification('Prescriptions triées', 'info');
+        }
+
+        // Actions sur les prescriptions
+        function downloadPrescription(prescriptionId) {
+            showNotification(`Téléchargement de l'ordonnance ${prescriptionId}...`, 'info');
+            
+            // Simulation du téléchargement
+            setTimeout(() => {
+                showNotification('Ordonnance téléchargée avec succès', 'success');
+            }, 2000);
+        }
+
+        function printPrescription(prescriptionId) {
+            showNotification(`Impression de l'ordonnance ${prescriptionId}...`, 'info');
+            
+            // Simulation de l'impression
+            setTimeout(() => {
+                window.print();
+            }, 500);
+        }
+
+        function requestFollowUp(prescriptionId) {
+            if (confirm('Demander un suivi médical pour cette ordonnance ?')) {
+                showNotification('Demande de suivi envoyée au médecin', 'success');
+            }
+        }
+
+        function renewPrescription(prescriptionId) {
+            if (confirm('Demander le renouvellement de cette ordonnance ?')) {
+                showNotification('Demande de renouvellement envoyée', 'success');
+            }
+        }
+
+        function contactDoctor(doctorId) {
+            showNotification(`Redirection vers le contact du médecin...`, 'info');
+            // Ici, redirection vers la page de contact du médecin
+        }
+
+        // Actions rapides
+        function uploadPrescription() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = 'image/*';
+            input.onchange = function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    showNotification('Analyse de l\'ordonnance en cours...', 'info');
+                    setTimeout(() => {
+                        showNotification('Ordonnance ajoutée avec succès', 'success');
+                    }, 3000);
+                }
+            };
+            input.click();
+        }
+
+        function setReminders() {
+            showNotification('Configuration des rappels...', 'info');
+            // Ici, redirection vers la page de configuration des rappels
+        }
+
+        function findPharmacy() {
+            showNotification('Recherche de pharmacies proches...', 'info');
+            // Ici, redirection vers la carte des pharmacies
+        }
+
+        function exportPrescriptions() {
+            showNotification('Préparation de l\'export...', 'info');
+            setTimeout(() => {
+                showNotification('Historique exporté avec succès', 'success');
+            }, 2000);
+        }
+
+        function findDoctor() {
+            showNotification('Redirection vers la recherche de médecins...', 'info');
+            // Ici, redirection vers la page de recherche de médecins
+        }
+
+        // Fonctions de navigation
+        function searchPrescriptions() {
+            const query = prompt('Rechercher dans les prescriptions :');
+            if (query) {
+                showNotification(`Recherche de "${query}"...`, 'info');
+                // Ici, implémentation de la recherche
+            }
+        }
+
+        function showFilters() {
+            showNotification('Filtres avancés en cours de développement', 'info');
+        }
+
+        function goBack() {
+            window.history.back();
+        }
+
+        function showMenu() {
+            showNotification('Menu en cours de développement', 'info');
+        }
+
+        function showNotification(message, type) {
+            console.log(`${type}: ${message}`);
+            // Ici, vous pourriez intégrer un système de notification plus sophistiqué
+        }
+
+        // Initialisation
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialiser l'affichage avec tous les filtres
+            filterPrescriptions('all');
+        });
+    </script>
+</body>
+</html>
+

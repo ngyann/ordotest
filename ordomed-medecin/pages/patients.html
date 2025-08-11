@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patients - OrdoMed</title>
+    <link rel="stylesheet" href="../css/variables.css">
+    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <link rel="stylesheet" href="../css/layout.css">
+    <style>
+        /* Styles spécifiques à la page patients */
+        .patients-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-xl);
+            flex-wrap: wrap;
+            gap: var(--spacing-md);
+        }
+        
+        .patients-search {
+            display: flex;
+            gap: var(--spacing-md);
+            flex: 1;
+            max-width: 600px;
+        }
+        
+        .search-input {
+            flex: 1;
+            position: relative;
+        }
+        
+        .search-input input {
+            width: 100%;
+            padding-left: 40px;
+        }
+        
+        .search-icon {
+            position: absolute;
+            left: var(--spacing-sm);
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-gray);
+        }
+        
+        .patients-filters {
+            display: flex;
+            gap: var(--spacing-sm);
+            margin-bottom: var(--spacing-lg);
+            flex-wrap: wrap;
+        }
+        
+        .filter-chip {
+            padding: var(--spacing-xs) var(--spacing-sm);
+            background: var(--light-gray);
+            border: 1px solid var(--border-gray);
+            border-radius: var(--border-radius-small);
+            font-size: var(--font-size-small);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+        
+        .filter-chip.active {
+            background: var(--primary-blue);
+            color: var(--pure-white);
+            border-color: var(--primary-blue);
+        }
+        
+        .patients-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: var(--spacing-lg);
+            margin-bottom: var(--spacing-xl);
+        }
+        
+        .patient-card {
+            background: var(--pure-white);
+            border-radius: var(--border-radius);
+            padding: var(--spacing-lg);
+            box-shadow: var(--shadow-small);
+            transition: all var(--transition-fast);
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+        
+        .patient-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-medium);
+            border-color: var(--primary-blue);
+        }
+        
+        .patient-header {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-md);
+            margin-bottom: var(--spacing-md);
+        }
+        
+        .patient-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-blue), var(--mint-green));
+            color: var(--pure-white);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+        
+        .patient-info {
+            flex: 1;
+        }
+        
+        .patient-name {
+            font-size: var(--font-size-h4);
+            font-weight: 600;
+            color: var(--dark-gray);
+            margin-bottom: var(--spacing-xs);
+        }
+        
+        .patient-details {
+            font-size: var(--font-size-small);
+            color: var(--text-gray);
+            display: flex;
+            gap: var(--spacing-sm);
+            flex-wrap: wrap;
+        }
+        
+        .patient-detail {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-xs);
+        }
+        
+        .patient-status {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: var(--spacing-md);
+            padding-top: var(--spacing-md);
+            border-top: 1px solid var(--border-gray);
+        }
+        
+        .status-badges {
+            display: flex;
+            gap: var(--spacing-xs);
+        }
+        
+        .status-badge {
+            padding: var(--spacing-xs) var(--spacing-sm);
+            border-radius: var(--border-radius-small);
+            font-size: 10px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .status-badge.active {
+            background: rgba(26, 188, 156, 0.1);
+            color: var(--mint-green);
+        }
+        
+        .status-badge.alert {
+            background: rgba(231, 76, 60, 0.1);
+            color: var(--soft-red);
+        }
+        
+        .status-badge.warning {
+            background: rgba(243, 156, 18, 0.1);
+            color: var(--warning);
+        }
+        
+        .patient-actions {
+            display: flex;
+            gap: var(--spacing-xs);
+        }
+        
+        .action-btn {
+            width: 32px;
+            height: 32px;
+            border: none;
+            border-radius: var(--border-radius-small);
+            background: var(--light-gray);
+            color: var(--text-gray);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .action-btn:hover {
+            background: var(--primary-blue);
+            color: var(--pure-white);
+        }
+        
+        .patients-table {
+            background: var(--pure-white);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-small);
+            overflow: hidden;
+        }
+        
+        .table-header {
+            background: var(--light-gray);
+            padding: var(--spacing-md) var(--spacing-lg);
+            border-bottom: 1px solid var(--border-gray);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .view-toggle {
+            display: flex;
+            gap: var(--spacing-xs);
+        }
+        
+        .view-btn {
+            padding: var(--spacing-xs) var(--spacing-sm);
+            border: 1px solid var(--border-gray);
+            background: var(--pure-white);
+            border-radius: var(--border-radius-small);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+        
+        .view-btn.active {
+            background: var(--primary-blue);
+            color: var(--pure-white);
+            border-color: var(--primary-blue);
+        }
+        
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .table th,
+        .table td {
+            padding: var(--spacing-md);
+            text-align: left;
+            border-bottom: 1px solid var(--border-gray);
+        }
+        
+        .table th {
+            background: var(--light-gray);
+            font-weight: 600;
+            color: var(--dark-gray);
+            font-size: var(--font-size-small);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .table tr:hover {
+            background: var(--light-gray);
+        }
+        
+        .table-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--primary-blue);
+            color: var(--pure-white);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: var(--font-size-small);
+        }
+        
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: var(--spacing-sm);
+            margin-top: var(--spacing-lg);
+        }
+        
+        .pagination-btn {
+            padding: var(--spacing-xs) var(--spacing-sm);
+            border: 1px solid var(--border-gray);
+            background: var(--pure-white);
+            border-radius: var(--border-radius-small);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+        
+        .pagination-btn:hover,
+        .pagination-btn.active {
+            background: var(--primary-blue);
+            color: var(--pure-white);
+            border-color: var(--primary-blue);
+        }
+        
+        .pagination-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        @media (max-width: 768px) {
+            .patients-header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .patients-search {
+                max-width: none;
+            }
+            
+            .patients-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .patient-details {
+                flex-direction: column;
+                gap: var(--spacing-xs);
+            }
+            
+            .table-responsive {
+                overflow-x: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-layout">
+        <!-- Sidebar -->
+        <nav class="sidebar">
+            <div class="sidebar-header">
+                <h2 class="logo">
+                    <div class="logo-icon">🏥</div>
+                    <span class="logo-text">OrdoMed</span>
+                </h2>
+            </div>
+            
+            <div class="sidebar-nav">
+                <div class="nav-section">
+                    <div class="nav-section-title">Principal</div>
+                    <a href="dashboard.html" class="nav-item">
+                        <span class="nav-item-icon">📊</span>
+                        <span class="nav-item-text">Tableau de bord</span>
+                    </a>
+                    <a href="patients.html" class="nav-item active">
+                        <span class="nav-item-icon">👥</span>
+                        <span class="nav-item-text">Patients</span>
+                    </a>
+                    <a href="prescriptions.html" class="nav-item">
+                        <span class="nav-item-icon">📝</span>
+                        <span class="nav-item-text">Prescriptions</span>
+                    </a>
+                </div>
+                
+                <div class="nav-section">
+                    <div class="nav-section-title">Outils IA</div>
+                    <a href="recommendations.html" class="nav-item">
+                        <span class="nav-item-icon">🤖</span>
+                        <span class="nav-item-text">Recommandations</span>
+                    </a>
+                    <a href="interactions.html" class="nav-item">
+                        <span class="nav-item-icon">⚠️</span>
+                        <span class="nav-item-text">Interactions</span>
+                    </a>
+                </div>
+                
+                <div class="nav-section">
+                    <div class="nav-section-title">Historique</div>
+                    <a href="history.html" class="nav-item">
+                        <span class="nav-item-icon">📚</span>
+                        <span class="nav-item-text">Historique médical</span>
+                    </a>
+                    <a href="notifications.html" class="nav-item">
+                        <span class="nav-item-icon">🔔</span>
+                        <span class="nav-item-text">Notifications</span>
+                    </a>
+                </div>
+                
+                <div class="nav-section">
+                    <div class="nav-section-title">Paramètres</div>
+                    <a href="settings.html" class="nav-item">
+                        <span class="nav-item-icon">⚙️</span>
+                        <span class="nav-item-text">Paramètres</span>
+                    </a>
+                    <a href="admin.html" class="nav-item">
+                        <span class="nav-item-icon">🛡️</span>
+                        <span class="nav-item-text">Administration</span>
+                    </a>
+                </div>
+            </div>
+        </nav>
+        
+        <!-- Contenu principal -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="header">
+                <div class="header-left">
+                    <button class="mobile-menu-toggle">☰</button>
+                    <h1 class="header-title">Gestion des patients</h1>
+                </div>
+                
+                <div class="header-right">
+                    <div class="header-search">
+                        <input type="text" placeholder="Rechercher un patient...">
+                        <span class="header-search-icon">🔍</span>
+                    </div>
+                    
+                    <div class="header-notifications">
+                        <span style="font-size: 20px;">🔔</span>
+                        <span class="notification-badge">3</span>
+                    </div>
+                    
+                    <div class="user-menu">
+                        <div class="user-avatar">
+                            DM
+                        </div>
+                    </div>
+                </div>
+            </header>
+            
+            <!-- Contenu de la page -->
+            <div class="page-content">
+                <!-- En-tête de la page -->
+                <div class="patients-header">
+                    <div class="patients-search">
+                        <div class="search-input">
+                            <input type="text" class="form-input" placeholder="Rechercher par nom, prénom ou numéro de sécurité sociale..." id="patientSearch">
+                            <span class="search-icon">🔍</span>
+                        </div>
+                        <select class="form-select">
+                            <option>Tous les patients</option>
+                            <option>Patients actifs</option>
+                            <option>Nouveaux patients</option>
+                            <option>Patients avec alertes</option>
+                        </select>
+                    </div>
+                    
+                    <button class="btn btn-primary">
+                        <span>➕</span>
+                        Nouveau patient
+                    </button>
+                </div>
+                
+                <!-- Filtres -->
+                <div class="patients-filters">
+                    <div class="filter-chip active" data-filter="all">Tous (156)</div>
+                    <div class="filter-chip" data-filter="active">Actifs (142)</div>
+                    <div class="filter-chip" data-filter="new">Nouveaux (8)</div>
+                    <div class="filter-chip" data-filter="alert">Avec alertes (6)</div>
+                    <div class="filter-chip" data-filter="chronic">Maladies chroniques (34)</div>
+                </div>
+                
+                <!-- Contrôles d'affichage -->
+                <div class="patients-table">
+                    <div class="table-header">
+                        <h3 style="margin: 0; color: var(--dark-gray);">Liste des patients</h3>
+                        <div class="view-toggle">
+                            <button class="view-btn" id="gridView" onclick="toggleView('grid')">⊞</button>
+                            <button class="view-btn active" id="tableView" onclick="toggleView('table')">☰</button>
+                        </div>
+                    </div>
+                    
+                    <!-- Vue en grille -->
+                    <div class="patients-grid" id="patientsGrid" style="display: none; padding: var(--spacing-lg);">
+                        <div class="patient-card" onclick="openPatientDossier(1, 'Marie Dupont')">
+                            <div class="patient-header">
+                                <div class="patient-avatar">MD</div>
+                                <div class="patient-info">
+                                    <div class="patient-name">Marie Dupont</div>
+                                    <div class="patient-details">
+                                        <div class="patient-detail">
+                                            <span>👤</span>
+                                            <span>45 ans, F</span>
+                                        </div>
+                                        <div class="patient-detail">
+                                            <span>🩸</span>
+                                            <span>A+</span>
+                                        </div>
+                                        <div class="patient-detail">
+                                            <span>📞</span>
+                                            <span>06 12 34 56 78</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="patient-status">
+                                <div class="status-badges">
+                                    <span class="status-badge active">Actif</span>
+                                    <span class="status-badge alert">Allergie</span>
+                                </div>
+                                <div class="patient-actions">
+                                    <button class="action-btn" title="Voir le dossier">👁️</button>
+                                    <button class="action-btn" title="Nouvelle prescription">📝</button>
+                                    <button class="action-btn" title="Modifier">✏️</button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="patient-card" onclick="openPatientDossier(2, 'Pierre Martin')">
+                            <div class="patient-header">
+                                <div class="patient-avatar">PM</div>
+                                <div class="patient-info">
+                                    <div class="patient-name">Pierre Martin</div>
+                                    <div class="patient-details">
+                                        <div class="patient-detail">
+                                            <span>👤</span>
+                                            <span>62 ans, M</span>
+                                        </div>
+                                        <div class="patient-detail">
+                                            <span>🩸</span>
+                                            <span>O-</span>
+                                        </div>
+                                        <div class="patient-detail">
+                                            <span>📞</span>
+                                            <span>06 98 76 54 32</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="patient-status">
+                                <div class="status-badges">
+                                    <span class="status-badge active">Actif</span>
+                                    <span class="status-badge warning">Diabète</span>
+                                </div>
+                                <div class="patient-actions">
+                                    <button class="action-btn" title="Voir le dossier">👁️</button>
+                                    <button class="action-btn" title="Nouvelle prescription">📝</button>
+                                    <button class="action-btn" title="Modifier">✏️</button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="patient-card" onclick="openPatientDossier(3, 'Sophie Bernard')">
+                            <div class="patient-header">
+                                <div class="patient-avatar">SB</div>
+                                <div class="patient-info">
+                                    <div class="patient-name">Sophie Bernard</div>
+                                    <div class="patient-details">
+                                        <div class="patient-detail">
+                                            <span>👤</span>
+                                            <span>38 ans, F</span>
+                                        </div>
+                                        <div class="patient-detail">
+                                            <span>🩸</span>
+                                            <span>B+</span>
+                                        </div>
+                                        <div class="patient-detail">
+                                            <span>📞</span>
+                                            <span>06 55 44 33 22</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="patient-status">
+                                <div class="status-badges">
+                                    <span class="status-badge active">Actif</span>
+                                </div>
+                                <div class="patient-actions">
+                                    <button class="action-btn" title="Voir le dossier">👁️</button>
+                                    <button class="action-btn" title="Nouvelle prescription">📝</button>
+                                    <button class="action-btn" title="Modifier">✏️</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Vue en tableau -->
+                    <div class="table-responsive" id="patientsTable">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Patient</th>
+                                    <th>Âge/Sexe</th>
+                                    <th>Groupe sanguin</th>
+                                    <th>Téléphone</th>
+                                    <th>Statut</th>
+                                    <th>Dernière visite</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr onclick="openPatientDossier(1, 'Marie Dupont')" style="cursor: pointer;">
+                                    <td>
+                                        <div style="display: flex; align-items: center; gap: var(--spacing-sm);">
+                                            <div class="table-avatar">MD</div>
+                                            <div>
+                                                <div style="font-weight: 500;">Marie Dupont</div>
+                                                <div style="font-size: var(--font-size-small); color: var(--text-gray);">1 78 05 45 123 456 78</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>45 ans, F</td>
+                                    <td>A+</td>
+                                    <td>06 12 34 56 78</td>
+                                    <td>
+                                        <div style="display: flex; gap: var(--spacing-xs);">
+                                            <span class="status-badge active">Actif</span>
+                                            <span class="status-badge alert">Allergie</span>
+                                        </div>
+                                    </td>
+                                    <td>15/07/2024</td>
+                                    <td>
+                                        <div class="patient-actions">
+                                            <button class="action-btn" title="Voir le dossier">👁️</button>
+                                            <button class="action-btn" title="Nouvelle prescription">📝</button>
+                                            <button class="action-btn" title="Modifier">✏️</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                
+                                <tr onclick="openPatientDossier(2, 'Pierre Martin')" style="cursor: pointer;">
+                                    <td>
+                                        <div style="display: flex; align-items: center; gap: var(--spacing-sm);">
+                                            <div class="table-avatar">PM</div>
+                                            <div>
+                                                <div style="font-weight: 500;">Pierre Martin</div>
+                                                <div style="font-size: var(--font-size-small); color: var(--text-gray);">1 62 03 15 987 654 32</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>62 ans, M</td>
+                                    <td>O-</td>
+                                    <td>06 98 76 54 32</td>
+                                    <td>
+                                        <div style="display: flex; gap: var(--spacing-xs);">
+                                            <span class="status-badge active">Actif</span>
+                                            <span class="status-badge warning">Diabète</span>
+                                        </div>
+                                    </td>
+                                    <td>18/07/2024</td>
+                                    <td>
+                                        <div class="patient-actions">
+                                            <button class="action-btn" title="Voir le dossier">👁️</button>
+                                            <button class="action-btn" title="Nouvelle prescription">📝</button>
+                                            <button class="action-btn" title="Modifier">✏️</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                
+                                <tr onclick="openPatientDossier(3, 'Sophie Bernard')" style="cursor: pointer;">
+                                    <td>
+                                        <div style="display: flex; align-items: center; gap: var(--spacing-sm);">
+                                            <div class="table-avatar">SB</div>
+                                            <div>
+                                                <div style="font-weight: 500;">Sophie Bernard</div>
+                                                <div style="font-size: var(--font-size-small); color: var(--text-gray);">2 85 08 22 456 789 12</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>38 ans, F</td>
+                                    <td>B+</td>
+                                    <td>06 55 44 33 22</td>
+                                    <td>
+                                        <span class="status-badge active">Actif</span>
+                                    </td>
+                                    <td>20/07/2024</td>
+                                    <td>
+                                        <div class="patient-actions">
+                                            <button class="action-btn" title="Voir le dossier">👁️</button>
+                                            <button class="action-btn" title="Nouvelle prescription">📝</button>
+                                            <button class="action-btn" title="Modifier">✏️</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <!-- Pagination -->
+                <div class="pagination">
+                    <button class="pagination-btn" disabled>‹ Précédent</button>
+                    <button class="pagination-btn active">1</button>
+                    <button class="pagination-btn">2</button>
+                    <button class="pagination-btn">3</button>
+                    <span style="color: var(--text-gray);">...</span>
+                    <button class="pagination-btn">12</button>
+                    <button class="pagination-btn">Suivant ›</button>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <!-- Overlay mobile -->
+    <div class="mobile-overlay"></div>
+    
+    <script>
+        // Scripts spécifiques à la page patients
+        let currentView = 'table';
+        
+        // Fonction principale pour ouvrir le dossier d'un patient
+        function openPatientDossier(patientId, patientName) {
+            // Sauvegarder les données du patient sélectionné
+            const patientData = getPatientData(patientId);
+            sessionStorage.setItem('selectedPatient', JSON.stringify(patientData));
+            
+            // Rediriger vers la page du dossier médical
+            window.location.href = `dossier_medical.html?patientId=${patientId}`;
+        }
+        
+        // Fonction pour récupérer les données d'un patient (statique pour simplifier)
+        function getPatientData(patientId) {
+            const patients = {
+                1: {
+                    id: 1,
+                    name: "Marie Dupont",
+                    dob: "15/05/1978",
+                    gender: "Femme",
+                    nss: "1 78 05 45 123 456 78",
+                    address: "123 Rue de la Santé, 75001 Paris",
+                    phone: "06 12 34 56 78",
+                    email: "marie.dupont@example.com",
+                    bloodType: "A+",
+                    allergies: "Pénicilline, Pollen",
+                    medicalHistory: "Hypertension artérielle"
+                },
+                2: {
+                    id: 2,
+                    name: "Pierre Martin",
+                    dob: "22/03/1962",
+                    gender: "Homme",
+                    nss: "1 62 03 15 987 654 32",
+                    address: "456 Avenue de la Liberté, 69002 Lyon",
+                    phone: "06 98 76 54 32",
+                    email: "pierre.martin@example.com",
+                    bloodType: "O-",
+                    allergies: "Aucune allergie connue",
+                    medicalHistory: "Diabète de type 2, Cholestérol"
+                },
+                3: {
+                    id: 3,
+                    name: "Sophie Bernard",
+                    dob: "10/08/1985",
+                    gender: "Femme",
+                    nss: "2 85 08 22 456 789 12",
+                    address: "789 Boulevard des Roses, 13001 Marseille",
+                    phone: "06 55 44 33 22",
+                    email: "sophie.bernard@example.com",
+                    bloodType: "B+",
+                    allergies: "Latex",
+                    medicalHistory: "Aucun antécédent particulier"
+                }
+            };
+            
+            return patients[patientId] || null;
+        }
+        
+        function toggleView(view) {
+            currentView = view;
+            const gridView = document.getElementById('patientsGrid');
+            const tableView = document.getElementById('patientsTable');
+            const gridBtn = document.getElementById('gridView');
+            const tableBtn = document.getElementById('tableView');
+            
+            if (view === 'grid') {
+                gridView.style.display = 'block';
+                tableView.style.display = 'none';
+                gridBtn.classList.add('active');
+                tableBtn.classList.remove('active');
+            } else {
+                gridView.style.display = 'none';
+                tableView.style.display = 'block';
+                tableBtn.classList.add('active');
+                gridBtn.classList.remove('active');
+            }
+        }
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            // Gestion des filtres
+            const filterChips = document.querySelectorAll('.filter-chip');
+            filterChips.forEach(chip => {
+                chip.addEventListener('click', function() {
+                    filterChips.forEach(c => c.classList.remove('active'));
+                    this.classList.add('active');
+                    console.log(`Filtre appliqué: ${this.textContent}`);
+                });
+            });
+            
+            // Recherche de patients
+            const searchInput = document.getElementById('patientSearch');
+            if (searchInput) {
+                searchInput.addEventListener('input', function() {
+                    const query = this.value.toLowerCase();
+                    if (query.length > 2) {
+                        console.log(`Recherche: "${query}"`);
+                    }
+                });
+            }
+            
+            // Gestion de la pagination
+            const paginationBtns = document.querySelectorAll('.pagination-btn');
+            paginationBtns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    if (!this.disabled && !this.classList.contains('active')) {
+                        paginationBtns.forEach(b => b.classList.remove('active'));
+                        if (!isNaN(this.textContent)) {
+                            this.classList.add('active');
+                        }
+                        console.log(`Page ${this.textContent}`);
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

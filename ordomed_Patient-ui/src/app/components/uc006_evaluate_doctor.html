@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="OrDoMed - Évaluation Médecin">
+    <meta name="author" content="OrDoMed Team">
+    <title>OrDoMed - Évaluer Dr. Martin</title>
+    
+    <!-- CSS Global -->
+    <link rel="stylesheet" href="../../../assets/css/global.css">
+    
+    <!-- CSS Spécifique à la page -->
+    <link rel="stylesheet" href="uc006_evaluate_doctor.css">
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="../../../assets/images/favicon.ico">
+    
+    <!-- Meta tags pour PWA -->
+    <meta name="theme-color" content="#007BFF">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+</head>
+<body>
+    <!-- Header Navigation -->
+    <header class="navbar" id="main-header">
+        <div class="container">
+            <nav class="d-flex justify-between align-center">
+                <div class="nav-left d-flex align-center gap-md">
+                    <button class="btn-icon" onclick="goBack()">
+                        <i class="fas fa-arrow-left"></i>
+                    </button>
+                    <div class="navbar-brand">
+                        <i class="fas fa-heartbeat"></i>
+                        OrDoMed
+                    </div>
+                </div>
+                <div class="nav-actions d-flex align-center gap-sm">
+                    <button class="btn-icon" onclick="shareEvaluation()">
+                        <i class="fas fa-share-alt"></i>
+                    </button>
+                    <button class="btn-icon" onclick="showMenu()">
+                        <i class="fas fa-ellipsis-v"></i>
+                    </button>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Contenu principal -->
+    <main class="main-content" id="main-content">
+        <div class="container">
+            <!-- En-tête du médecin -->
+            <section class="doctor-header">
+                <div class="doctor-profile">
+                    <div class="doctor-avatar">
+                        <img src="https://via.placeholder.com/120x120/007BFF/FFFFFF?text=DM" alt="Dr. Pierre Martin">
+                        <div class="verification-badge">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="doctor-info">
+                        <h1 class="doctor-name">Dr. Pierre Martin</h1>
+                        <p class="doctor-specialty">
+                            <i class="fas fa-stethoscope"></i>
+                            Médecin généraliste
+                        </p>
+                        
+                        <div class="doctor-location">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <span>15 Rue de la Paix, 75001 Paris</span>
+                        </div>
+                        
+                        <div class="doctor-current-rating">
+                            <div class="rating-display">
+                                <div class="stars-large">
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                </div>
+                                <span class="rating-value">4.8</span>
+                            </div>
+                            <p class="rating-summary">Basé sur 127 avis patients</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Formulaire d'évaluation -->
+            <section class="evaluation-section">
+                <div class="evaluation-header">
+                    <h2 class="section-title">
+                        <i class="fas fa-star"></i>
+                        Votre évaluation
+                    </h2>
+                    <p class="section-subtitle">
+                        Partagez votre expérience pour aider d'autres patients
+                    </p>
+                </div>
+                
+                <form class="evaluation-form" onsubmit="submitEvaluation(event)">
+                    <!-- Note globale -->
+                    <div class="rating-section">
+                        <h3 class="rating-title">Note globale</h3>
+                        <div class="star-rating" id="overall-rating">
+                            <button type="button" class="star-btn" data-rating="1">
+                                <i class="far fa-star"></i>
+                            </button>
+                            <button type="button" class="star-btn" data-rating="2">
+                                <i class="far fa-star"></i>
+                            </button>
+                            <button type="button" class="star-btn" data-rating="3">
+                                <i class="far fa-star"></i>
+                            </button>
+                            <button type="button" class="star-btn" data-rating="4">
+                                <i class="far fa-star"></i>
+                            </button>
+                            <button type="button" class="star-btn" data-rating="5">
+                                <i class="far fa-star"></i>
+                            </button>
+                        </div>
+                        <p class="rating-text" id="overall-text">Cliquez sur les étoiles pour noter</p>
+                        <input type="hidden" name="overallRating" id="overall-rating-value" required>
+                    </div>
+
+                    <!-- Critères détaillés -->
+                    <div class="detailed-ratings">
+                        <h3 class="criteria-title">Évaluation détaillée</h3>
+                        
+                        <!-- Qualité de l'écoute -->
+                        <div class="criteria-item">
+                            <div class="criteria-header">
+                                <label class="criteria-label">
+                                    <i class="fas fa-ear-listen"></i>
+                                    Qualité de l'écoute
+                                </label>
+                                <span class="criteria-rating-text" id="listening-text">Non évalué</span>
+                            </div>
+                            <div class="star-rating criteria-rating" data-criteria="listening">
+                                <button type="button" class="star-btn" data-rating="1">
+                                    <i class="far fa-star"></i>
+                                </button>
+                                <button type="button" class="star-btn" data-rating="2">
+                                    <i class="far fa-star"></i>
+                                </button>
+                                <button type="button" class="star-btn" data-rating="3">
+                                    <i class="far fa-star"></i>
+                                </button>
+                                <button type="button" class="star-btn" data-rating="4">
+                                    <i class="far fa-star"></i>
+                                </button>
+                                <button type="button" class="star-btn" data-rating="5">
+                                    <i class="far fa-star"></i>
+                                </button>
+                            </div>
+                            <input type="hidden" name="listeningRating" id="listening-value">
+                        </div>
+
+                        <!-- Clarté des explications -->
+                        <div class="criteria-item">
+                            <div class="criteria-header">
+                                <label class="criteria-label">
+                                    <i class="fas fa-comments"></i>
+                                    Clarté des explications
+                                </label>
+                                <span class="criteria-rating-text" id="explanation-text">Non évalué</span>
+                            </div>
+                            <div class="star-rating criteria-rating" data-criteria="explanation">
+                                <button type="button" class="star-btn" data-rating="1">
+                                    <i class="far fa-star"></i>
+                                </button>
+                                <button type="button" class="star-btn" data-rating="2">
+                                    <i class="far fa-star"></i>
+                                </button>
+                                <button type="button" class="star-btn" data-rating="3">
+                                    <i class="far fa-star"></i>
+                                </button>
+                                <button type="button" class="star-btn" data-rating="4">
+                                    <i class="far fa-star"></i>
+                                </button>
+                                <button type="button" class="star-btn" data-rating="5">
+                                    <i class="far fa-star"></i>
+                                </button>
+                            </div>
+                            <input type="hidden" name="explanationRating" id="explanation-value">
+                        </div>
+
+                        <!-- Ponctualité -->
+                        <div class="criteria-item">
+                            <div class="criteria-header">
+                                <label class="criteria-label">
+                                    <i class="fas fa-clock"></i>
+                                    Ponctualité
+                                </label>
+                                <span class="criteria-rating-text" id="punctuality-text">Non évalué</span>
+                            </div>
+                            <div class="star-rating criteria-rating" data-criteria="punctuality">
+                                <button type="button" class="star-btn" data-rating="1">
+                                    <i class="far fa-star"></i>
+                                </button>
+                                <button type="button" class="star-btn" data-rating="2">
+                                    <i class="far fa-star"></i>
+                                </button>
+                                <button type="button" class="star-btn" data-rating="3">
+                                    <i class="far fa-star"></i>
+                                </button>
+                                <button type="button" class="star-btn" data-rating="4">
+                                    <i class="far fa-star"></i>
+                                </button>
+                                <button type="button" class="star-btn" data-rating="5">
+                                    <i class="far fa-star"></i>
+                                </button>
+                            </div>
+                            <input type="hidden" name="punctualityRating" id="punctuality-value">
+                        </div>
+
+                        <!-- Compétence professionnelle -->
+                        <div class="criteria-item">
+                            <div class="criteria-header">
+                                <label class="criteria-label">
+                                    <i class="fas fa-user-md"></i>
+                                    Compétence professionnelle
+                                </label>
+                                <span class="criteria-rating-text" id="competence-text">Non évalué</span>
+                            </div>
+                            <div class="star-rating criteria-rating" data-criteria="competence">
+                                <button type="button" class="star-btn" data-rating="1">
+                                    <i class="far fa-star"></i>
+                                </button>
+                                <button type="button" class="star-btn" data-rating="2">
+                                    <i class="far fa-star"></i>
+                                </button>
+                                <button type="button" class="star-btn" data-rating="3">
+                                    <i class="far fa-star"></i>
+                                </button>
+                                <button type="button" class="star-btn" data-rating="4">
+                                    <i class="far fa-star"></i>
+                                </button>
+                                <button type="button" class="star-btn" data-rating="5">
+                                    <i class="far fa-star"></i>
+                                </button>
+                            </div>
+                            <input type="hidden" name="competenceRating" id="competence-value">
+                        </div>
+                    </div>
+
+                    <!-- Commentaire -->
+                    <div class="comment-section">
+                        <div class="form-group">
+                            <label for="comment" class="form-label">
+                                <i class="fas fa-comment-alt"></i>
+                                Votre commentaire
+                            </label>
+                            <textarea 
+                                id="comment" 
+                                name="comment" 
+                                class="form-input form-textarea" 
+                                placeholder="Décrivez votre expérience avec ce médecin (optionnel)..."
+                                rows="4"
+                                maxlength="500"
+                            ></textarea>
+                            <div class="character-count">
+                                <span id="char-count">0</span>/500 caractères
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recommandation -->
+                    <div class="recommendation-section">
+                        <h3 class="recommendation-title">
+                            <i class="fas fa-thumbs-up"></i>
+                            Recommandation
+                        </h3>
+                        <div class="recommendation-options">
+                            <label class="recommendation-option">
+                                <input type="radio" name="recommendation" value="yes" required>
+                                <div class="option-content">
+                                    <i class="fas fa-thumbs-up"></i>
+                                    <span>Je recommande ce médecin</span>
+                                </div>
+                            </label>
+                            
+                            <label class="recommendation-option">
+                                <input type="radio" name="recommendation" value="no" required>
+                                <div class="option-content">
+                                    <i class="fas fa-thumbs-down"></i>
+                                    <span>Je ne recommande pas ce médecin</span>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Options de publication -->
+                    <div class="publication-options">
+                        <h3 class="options-title">Options de publication</h3>
+                        
+                        <label class="checkbox-container">
+                            <input type="checkbox" name="anonymous" id="anonymous-review">
+                            <span class="checkmark"></span>
+                            Publier cet avis de manière anonyme
+                        </label>
+                        
+                        <label class="checkbox-container">
+                            <input type="checkbox" name="notifications" id="review-notifications" checked>
+                            <span class="checkmark"></span>
+                            Recevoir des notifications sur les réponses à cet avis
+                        </label>
+                    </div>
+
+                    <!-- Actions du formulaire -->
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-outline" onclick="saveDraft()">
+                            <i class="fas fa-save"></i>
+                            Sauvegarder le brouillon
+                        </button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-paper-plane"></i>
+                            Publier l'évaluation
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Avis récents -->
+            <section class="recent-reviews">
+                <h3 class="section-title">
+                    <i class="fas fa-comments"></i>
+                    Avis récents
+                </h3>
+                
+                <div class="reviews-list">
+                    <!-- Avis 1 -->
+                    <div class="review-card">
+                        <div class="review-header">
+                            <div class="reviewer-info">
+                                <div class="reviewer-avatar">
+                                    <i class="fas fa-user"></i>
+                                </div>
+                                <div class="reviewer-details">
+                                    <h4 class="reviewer-name">Marie L.</h4>
+                                    <p class="review-date">Il y a 2 jours</p>
+                                </div>
+                            </div>
+                            <div class="review-rating">
+                                <div class="stars">
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                </div>
+                                <span class="rating-value">5.0</span>
+                            </div>
+                        </div>
+                        
+                        <div class="review-content">
+                            <p>Excellent médecin, très à l'écoute et professionnel. Les explications sont claires et le diagnostic précis. Je recommande vivement !</p>
+                        </div>
+                        
+                        <div class="review-actions">
+                            <button class="review-action-btn" onclick="likeReview('review-1')">
+                                <i class="far fa-thumbs-up"></i>
+                                <span>12</span>
+                            </button>
+                            <button class="review-action-btn" onclick="reportReview('review-1')">
+                                <i class="fas fa-flag"></i>
+                                Signaler
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Avis 2 -->
+                    <div class="review-card">
+                        <div class="review-header">
+                            <div class="reviewer-info">
+                                <div class="reviewer-avatar">
+                                    <i class="fas fa-user"></i>
+                                </div>
+                                <div class="reviewer-details">
+                                    <h4 class="reviewer-name">Jean P.</h4>
+                                    <p class="review-date">Il y a 1 semaine</p>
+                                </div>
+                            </div>
+                            <div class="review-rating">
+                                <div class="stars">
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="far fa-star"></i>
+                                </div>
+                                <span class="rating-value">4.0</span>
+                            </div>
+                        </div>
+                        
+                        <div class="review-content">
+                            <p>Bon médecin, consultation efficace. Seul bémol : un peu d'attente mais cela en valait la peine.</p>
+                        </div>
+                        
+                        <div class="review-actions">
+                            <button class="review-action-btn" onclick="likeReview('review-2')">
+                                <i class="far fa-thumbs-up"></i>
+                                <span>8</span>
+                            </button>
+                            <button class="review-action-btn" onclick="reportReview('review-2')">
+                                <i class="fas fa-flag"></i>
+                                Signaler
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="view-all-reviews">
+                    <button class="btn btn-outline btn-full" onclick="viewAllReviews()">
+                        <i class="fas fa-eye"></i>
+                        Voir tous les avis (127)
+                    </button>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Scripts JavaScript -->
+    <script>
+        // Variables globales
+        let ratings = {
+            overall: 0,
+            listening: 0,
+            explanation: 0,
+            punctuality: 0,
+            competence: 0
+        };
+
+        const ratingTexts = {
+            1: 'Très insatisfait',
+            2: 'Insatisfait',
+            3: 'Correct',
+            4: 'Satisfait',
+            5: 'Très satisfait'
+        };
+
+        // Gestion des étoiles
+        function initializeStarRatings() {
+            document.querySelectorAll('.star-rating').forEach(ratingContainer => {
+                const stars = ratingContainer.querySelectorAll('.star-btn');
+                const criteria = ratingContainer.dataset.criteria || 'overall';
+                
+                stars.forEach((star, index) => {
+                    star.addEventListener('click', () => {
+                        setRating(criteria, index + 1);
+                    });
+                    
+                    star.addEventListener('mouseenter', () => {
+                        highlightStars(ratingContainer, index + 1);
+                    });
+                });
+                
+                ratingContainer.addEventListener('mouseleave', () => {
+                    resetStarHighlight(ratingContainer, criteria);
+                });
+            });
+        }
+
+        function setRating(criteria, rating) {
+            ratings[criteria] = rating;
+            
+            // Mettre à jour l'affichage des étoiles
+            const ratingContainer = document.querySelector(`[data-criteria="${criteria}"], #overall-rating`);
+            updateStarDisplay(ratingContainer, rating);
+            
+            // Mettre à jour le texte
+            const textElement = document.getElementById(criteria === 'overall' ? 'overall-text' : `${criteria}-text`);
+            if (textElement) {
+                textElement.textContent = ratingTexts[rating];
+            }
+            
+            // Mettre à jour la valeur cachée
+            const hiddenInput = document.getElementById(criteria === 'overall' ? 'overall-rating-value' : `${criteria}-value`);
+            if (hiddenInput) {
+                hiddenInput.value = rating;
+            }
+            
+            // Calculer la note globale automatiquement si c'est un critère détaillé
+            if (criteria !== 'overall') {
+                calculateOverallRating();
+            }
+        }
+
+        function highlightStars(container, rating) {
+            const stars = container.querySelectorAll('.star-btn i');
+            stars.forEach((star, index) => {
+                if (index < rating) {
+                    star.className = 'fas fa-star';
+                } else {
+                    star.className = 'far fa-star';
+                }
+            });
+        }
+
+        function updateStarDisplay(container, rating) {
+            const stars = container.querySelectorAll('.star-btn i');
+            stars.forEach((star, index) => {
+                if (index < rating) {
+                    star.className = 'fas fa-star';
+                } else {
+                    star.className = 'far fa-star';
+                }
+            });
+        }
+
+        function resetStarHighlight(container, criteria) {
+            const currentRating = ratings[criteria] || 0;
+            updateStarDisplay(container, currentRating);
+        }
+
+        function calculateOverallRating() {
+            const detailedRatings = [
+                ratings.listening,
+                ratings.explanation,
+                ratings.punctuality,
+                ratings.competence
+            ].filter(rating => rating > 0);
+            
+            if (detailedRatings.length > 0) {
+                const average = detailedRatings.reduce((sum, rating) => sum + rating, 0) / detailedRatings.length;
+                const roundedAverage = Math.round(average);
+                
+                if (ratings.overall === 0) {
+                    setRating('overall', roundedAverage);
+                }
+            }
+        }
+
+        // Gestion du compteur de caractères
+        function initializeCharacterCounter() {
+            const textarea = document.getElementById('comment');
+            const counter = document.getElementById('char-count');
+            
+            textarea.addEventListener('input', function() {
+                const count = this.value.length;
+                counter.textContent = count;
+                
+                if (count > 450) {
+                    counter.style.color = 'var(--error-red)';
+                } else if (count > 400) {
+                    counter.style.color = 'var(--warning-orange)';
+                } else {
+                    counter.style.color = 'var(--dark-gray)';
+                }
+            });
+        }
+
+        // Soumission du formulaire
+        function submitEvaluation(event) {
+            event.preventDefault();
+            
+            // Validation
+            if (ratings.overall === 0) {
+                showNotification('Veuillez donner une note globale', 'error');
+                return;
+            }
+            
+            const formData = new FormData(event.target);
+            const evaluationData = {
+                doctorId: 'dr-martin',
+                overallRating: ratings.overall,
+                detailedRatings: {
+                    listening: ratings.listening,
+                    explanation: ratings.explanation,
+                    punctuality: ratings.punctuality,
+                    competence: ratings.competence
+                },
+                comment: formData.get('comment'),
+                recommendation: formData.get('recommendation'),
+                anonymous: formData.get('anonymous') === 'on',
+                notifications: formData.get('notifications') === 'on'
+            };
+            
+            showNotification('Publication de votre évaluation...', 'info');
+            
+            // Simulation de l'envoi
+            setTimeout(() => {
+                showNotification('Évaluation publiée avec succès !', 'success');
+                // Ici, redirection vers la page du médecin ou liste des médecins
+            }, 2000);
+        }
+
+        function saveDraft() {
+            const draftData = {
+                ratings: ratings,
+                comment: document.getElementById('comment').value,
+                recommendation: document.querySelector('input[name="recommendation"]:checked')?.value,
+                anonymous: document.getElementById('anonymous-review').checked,
+                notifications: document.getElementById('review-notifications').checked
+            };
+            
+            localStorage.setItem('evaluation-draft-dr-martin', JSON.stringify(draftData));
+            showNotification('Brouillon sauvegardé', 'success');
+        }
+
+        function loadDraft() {
+            const draft = localStorage.getItem('evaluation-draft-dr-martin');
+            if (draft) {
+                const draftData = JSON.parse(draft);
+                
+                // Restaurer les notes
+                Object.keys(draftData.ratings).forEach(criteria => {
+                    if (draftData.ratings[criteria] > 0) {
+                        setRating(criteria, draftData.ratings[criteria]);
+                    }
+                });
+                
+                // Restaurer le commentaire
+                if (draftData.comment) {
+                    document.getElementById('comment').value = draftData.comment;
+                    document.getElementById('char-count').textContent = draftData.comment.length;
+                }
+                
+                // Restaurer la recommandation
+                if (draftData.recommendation) {
+                    document.querySelector(`input[name="recommendation"][value="${draftData.recommendation}"]`).checked = true;
+                }
+                
+                // Restaurer les options
+                document.getElementById('anonymous-review').checked = draftData.anonymous;
+                document.getElementById('review-notifications').checked = draftData.notifications;
+                
+                showNotification('Brouillon restauré', 'info');
+            }
+        }
+
+        // Actions sur les avis
+        function likeReview(reviewId) {
+            const button = event.currentTarget;
+            const countSpan = button.querySelector('span');
+            const icon = button.querySelector('i');
+            
+            if (icon.classList.contains('far')) {
+                icon.classList.remove('far');
+                icon.classList.add('fas');
+                countSpan.textContent = parseInt(countSpan.textContent) + 1;
+                showNotification('Avis apprécié', 'success');
+            } else {
+                icon.classList.remove('fas');
+                icon.classList.add('far');
+                countSpan.textContent = parseInt(countSpan.textContent) - 1;
+            }
+        }
+
+        function reportReview(reviewId) {
+            if (confirm('Signaler cet avis comme inapproprié ?')) {
+                showNotification('Avis signalé', 'info');
+            }
+        }
+
+        function viewAllReviews() {
+            showNotification('Affichage de tous les avis', 'info');
+            // Ici, redirection vers la page complète des avis
+        }
+
+        // Fonctions utilitaires
+        function shareEvaluation() {
+            if (navigator.share) {
+                navigator.share({
+                    title: 'Évaluation Dr. Martin - OrDoMed',
+                    text: 'Évaluez Dr. Martin sur OrDoMed',
+                    url: window.location.href
+                });
+            } else {
+                showNotification('Fonctionnalité de partage non disponible', 'warning');
+            }
+        }
+
+        function goBack() {
+            window.history.back();
+        }
+
+        function showMenu() {
+            showNotification('Menu en cours de développement', 'info');
+        }
+
+        function showNotification(message, type) {
+            console.log(`${type}: ${message}`);
+            // Ici, vous pourriez intégrer un système de notification plus sophistiqué
+        }
+
+        // Initialisation
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeStarRatings();
+            initializeCharacterCounter();
+            loadDraft();
+        });
+    </script>
+</body>
+</html>
+

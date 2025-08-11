@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Historique médical - OrdoMed</title>
+    <link rel="stylesheet" href="../css/variables.css">
+    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <link rel="stylesheet" href="../css/layout.css">
+    <style>
+        /* Styles spécifiques à l'historique */
+        .history-controls {
+            background: var(--pure-white);
+            border-radius: var(--border-radius);
+            padding: var(--spacing-lg);
+            box-shadow: var(--shadow-small);
+            margin-bottom: var(--spacing-xl);
+        }
+        
+        .controls-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: var(--spacing-md);
+            margin-bottom: var(--spacing-md);
+        }
+        
+        .controls-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: var(--spacing-md);
+            flex-wrap: wrap;
+        }
+        
+        .export-buttons {
+            display: flex;
+            gap: var(--spacing-sm);
+        }
+        
+        .timeline-container {
+            background: var(--pure-white);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-small);
+            padding: var(--spacing-lg);
+            margin-bottom: var(--spacing-xl);
+        }
+        
+        .timeline {
+            position: relative;
+            padding-left: var(--spacing-xl);
+        }
+        
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 20px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: var(--border-gray);
+        }
+        
+        .timeline-item {
+            position: relative;
+            margin-bottom: var(--spacing-xl);
+            padding-left: var(--spacing-lg);
+        }
+        
+        .timeline-item:last-child {
+            margin-bottom: 0;
+        }
+        
+        .timeline-marker {
+            position: absolute;
+            left: -30px;
+            top: 0;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            font-weight: 600;
+            border: 3px solid var(--pure-white);
+            box-shadow: var(--shadow-small);
+        }
+        
+        .timeline-marker.prescription {
+            background: var(--primary-blue);
+            color: var(--pure-white);
+        }
+        
+        .timeline-marker.consultation {
+            background: var(--mint-green);
+            color: var(--pure-white);
+        }
+        
+        .timeline-marker.exam {
+            background: var(--warning);
+            color: var(--pure-white);
+        }
+        
+        .timeline-marker.emergency {
+            background: var(--soft-red);
+            color: var(--pure-white);
+        }
+        
+        .timeline-content {
+            background: var(--light-gray);
+            border-radius: var(--border-radius);
+            padding: var(--spacing-md);
+            border-left: 4px solid var(--primary-blue);
+        }
+        
+        .timeline-content.consultation {
+            border-left-color: var(--mint-green);
+        }
+        
+        .timeline-content.exam {
+            border-left-color: var(--warning);
+        }
+        
+        .timeline-content.emergency {
+            border-left-color: var(--soft-red);
+        }
+        
+        .timeline-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: var(--spacing-sm);
+        }
+        
+        .timeline-title {
+            font-weight: 600;
+            color: var(--dark-gray);
+            margin-bottom: var(--spacing-xs);
+        }
+        
+        .timeline-date {
+            font-size: var(--font-size-small);
+            color: var(--text-gray);
+            white-space: nowrap;
+        }
+        
+        .timeline-meta {
+            font-size: var(--font-size-small);
+            color: var(--text-gray);
+            margin-bottom: var(--spacing-sm);
+        }
+        
+        .timeline-description {
+            color: var(--dark-gray);
+            margin-bottom: var(--spacing-sm);
+        }
+        
+        .timeline-details {
+            background: var(--pure-white);
+            border-radius: var(--border-radius-small);
+            padding: var(--spacing-sm);
+            margin-bottom: var(--spacing-sm);
+        }
+        
+        .prescription-details {
+            display: grid;
+            gap: var(--spacing-xs);
+        }
+        
+        .prescription-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: var(--spacing-xs) 0;
+            border-bottom: 1px solid var(--border-gray);
+        }
+        
+        .prescription-item:last-child {
+            border-bottom: none;
+        }
+        
+        .medication-name {
+            font-weight: 500;
+            color: var(--dark-gray);
+        }
+        
+        .medication-dosage {
+            font-size: var(--font-size-small);
+            color: var(--text-gray);
+        }
+        
+        .timeline-actions {
+            display: flex;
+            gap: var(--spacing-xs);
+            margin-top: var(--spacing-sm);
+        }
+        
+        .action-btn-small {
+            padding: var(--spacing-xs) var(--spacing-sm);
+            font-size: var(--font-size-small);
+            border-radius: var(--border-radius-small);
+            border: 1px solid var(--border-gray);
+            background: var(--pure-white);
+            color: var(--text-gray);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+        
+        .action-btn-small:hover {
+            background: var(--primary-blue);
+            color: var(--pure-white);
+            border-color: var(--primary-blue);
+        }
+        
+        .optimization-badge {
+            background: var(--mint-green);
+            color: var(--pure-white);
+            padding: var(--spacing-xs) var(--spacing-sm);
+            border-radius: var(--border-radius-small);
+            font-size: 10px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-left: var(--spacing-sm);
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: var(--spacing-lg);
+            margin-bottom: var(--spacing-xl);
+        }
+        
+        .stat-card-history {
+            background: var(--pure-white);
+            border-radius: var(--border-radius);
+            padding: var(--spacing-lg);
+            box-shadow: var(--shadow-small);
+            text-align: center;
+            border-top: 4px solid var(--primary-blue);
+        }
+        
+        .stat-card-history.consultations {
+            border-top-color: var(--mint-green);
+        }
+        
+        .stat-card-history.prescriptions {
+            border-top-color: var(--primary-blue);
+        }
+        
+        .stat-card-history.optimizations {
+            border-top-color: var(--warning);
+        }
+        
+        .stat-icon-large {
+            font-size: 32px;
+            margin-bottom: var(--spacing-sm);
+        }
+        
+        .stat-value-large {
+            font-size: var(--font-size-h1);
+            font-weight: 700;
+            color: var(--dark-gray);
+            margin-bottom: var(--spacing-xs);
+        }
+        
+        .stat-label-large {
+            color: var(--text-gray);
+            font-weight: 500;
+        }
+        
+        .filters-timeline {
+            display: flex;
+            gap: var(--spacing-sm);
+            margin-bottom: var(--spacing-lg);
+            flex-wrap: wrap;
+        }
+        
+        .filter-timeline {
+            padding: var(--spacing-xs) var(--spacing-sm);
+            background: var(--light-gray);
+            border: 1px solid var(--border-gray);
+            border-radius: var(--border-radius-small);
+            font-size: var(--font-size-small);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-xs);
+        }
+        
+        .filter-timeline.active {
+            background: var(--primary-blue);
+            color: var(--pure-white);
+            border-color: var(--primary-blue);
+        }
+        
+        .documents-section {
+            background: var(--pure-white);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-small);
+            padding: var(--spacing-lg);
+            margin-bottom: var(--spacing-xl);
+        }
+        
+        .documents-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: var(--spacing-md);
+        }
+        
+        .document-card {
+            border: 2px dashed var(--border-gray);
+            border-radius: var(--border-radius);
+            padding: var(--spacing-md);
+            text-align: center;
+            transition: all var(--transition-fast);
+            cursor: pointer;
+        }
+        
+        .document-card:hover {
+            border-color: var(--primary-blue);
+            background: rgba(0, 82, 204, 0.05);
+        }
+        
+        .document-icon {
+            font-size: 32px;
+            margin-bottom: var(--spacing-sm);
+            color: var(--text-gray);
+        }
+        
+        .document-name {
+            font-weight: 500;
+            color: var(--dark-gray);
+            margin-bottom: var(--spacing-xs);
+        }
+        
+        .document-meta {
+            font-size: var(--font-size-small);
+            color: var(--text-gray);
+        }
+        
+        .upload-zone {
+            border: 2px dashed var(--mint-green);
+            border-radius: var(--border-radius);
+            padding: var(--spacing-xl);
+            text-align: center;
+            background: rgba(26, 188, 156, 0.05);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+        
+        .upload-zone:hover {
+            background: rgba(26, 188, 156, 0.1);
+        }
+        
+        .upload-icon {
+            font-size: 48px;
+            color: var(--mint-green);
+            margin-bottom: var(--spacing-md);
+        }
+        
+        @media (max-width: 768px) {
+            .timeline {
+                padding-left: var(--spacing-lg);
+            }
+            
+            .timeline::before {
+                left: 10px;
+            }
+            
+            .timeline-marker {
+                left: -20px;
+                width: 30px;
+                height: 30px;
+                font-size: 14px;
+            }
+            
+            .timeline-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: var(--spacing-xs);
+            }
+            
+            .controls-actions {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .export-buttons {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-layout">
+        <!-- Sidebar -->
+        <nav class="sidebar">
+            <div class="sidebar-header">
+                <h2 class="logo">
+                    <div class="logo-icon">🏥</div>
+                    <span class="logo-text">OrdoMed</span>
+                </h2>
+            </div>
+            
+            <div class="sidebar-nav">
+                <div class="nav-section">
+                    <div class="nav-section-title">Principal</div>
+                    <a href="dashboard.html" class="nav-item">
+                        <span class="nav-item-icon">📊</span>
+                        <span class="nav-item-text">Tableau de bord</span>
+                    </a>
+                    <a href="patients.html" class="nav-item">
+                        <span class="nav-item-icon">👥</span>
+                        <span class="nav-item-text">Patients</span>
+                    </a>
+                    <a href="prescriptions.html" class="nav-item">
+                        <span class="nav-item-icon">📝</span>
+                        <span class="nav-item-text">Prescriptions</span>
+                    </a>
+                </div>
+                
+                <div class="nav-section">
+                    <div class="nav-section-title">Outils IA</div>
+                    <a href="recommendations.html" class="nav-item">
+                        <span class="nav-item-icon">🤖</span>
+                        <span class="nav-item-text">Recommandations</span>
+                    </a>
+                    <a href="interactions.html" class="nav-item">
+                        <span class="nav-item-icon">⚠️</span>
+                        <span class="nav-item-text">Interactions</span>
+                    </a>
+                </div>
+                
+                <div class="nav-section">
+                    <div class="nav-section-title">Historique</div>
+                    <a href="history.html" class="nav-item active">
+                        <span class="nav-item-icon">📚</span>
+                        <span class="nav-item-text">Historique médical</span>
+                    </a>
+                    <a href="notifications.html" class="nav-item">
+                        <span class="nav-item-icon">🔔</span>
+                        <span class="nav-item-text">Notifications</span>
+                    </a>
+                </div>
+                
+                <div class="nav-section">
+                    <div class="nav-section-title">Paramètres</div>
+                    <a href="settings.html" class="nav-item">
+                        <span class="nav-item-icon">⚙️</span>
+                        <span class="nav-item-text">Paramètres</span>
+                    </a>
+                    <a href="admin.html" class="nav-item">
+                        <span class="nav-item-icon">🛡️</span>
+                        <span class="nav-item-text">Administration</span>
+                    </a>
+                </div>
+            </div>
+        </nav>
+        
+        <!-- Contenu principal -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="header">
+                <div class="header-left">
+                    <button class="mobile-menu-toggle" onclick="OrdoMed.sidebar.toggle()">☰</button>
+                    <h1 class="header-title">Historique médical</h1>
+                </div>
+                
+                <div class="header-right">
+                    <div class="header-search">
+                        <input type="text" placeholder="Rechercher dans l'historique...">
+                        <span class="header-search-icon">🔍</span>
+                    </div>
+                    
+                    <div class="header-notifications" onclick="window.location.href='notifications.html'">
+                        <span style="font-size: 20px;">🔔</span>
+                        <span class="notification-badge">3</span>
+                    </div>
+                    
+                    <div class="user-menu">
+                        <div class="user-avatar" onclick="window.location.href='settings.html'">
+                            DM
+                        </div>
+                    </div>
+                </div>
+            </header>
+            
+            <!-- Contenu de la page -->
+            <div class="page-content">
+                <!-- Statistiques -->
+                <div class="stats-grid">
+                    <div class="stat-card-history consultations">
+                        <div class="stat-icon-large">👩‍⚕️</div>
+                        <div class="stat-value-large">247</div>
+                        <div class="stat-label-large">Consultations</div>
+                    </div>
+                    
+                    <div class="stat-card-history prescriptions">
+                        <div class="stat-icon-large">📝</div>
+                        <div class="stat-value-large">189</div>
+                        <div class="stat-label-large">Prescriptions</div>
+                    </div>
+                    
+                    <div class="stat-card-history optimizations">
+                        <div class="stat-icon-large">🎯</div>
+                        <div class="stat-value-large">34</div>
+                        <div class="stat-label-large">Optimisations IA</div>
+                    </div>
+                    
+                    <div class="stat-card-history">
+                        <div class="stat-icon-large">📊</div>
+                        <div class="stat-value-large">92%</div>
+                        <div class="stat-label-large">Taux de suivi</div>
+                    </div>
+                </div>
+                
+                <!-- Contrôles et filtres -->
+                <div class="history-controls">
+                    <h3 style="margin-bottom: var(--spacing-md); color: var(--dark-gray);">Filtres et recherche</h3>
+                    
+                    <div class="controls-grid">
+                        <div class="form-group">
+                            <label class="form-label">Patient</label>
+                            <select class="form-select">
+                                <option>Tous les patients</option>
+                                <option>Marie Dupont</option>
+                                <option>Pierre Martin</option>
+                                <option>Sophie Bernard</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Période</label>
+                            <select class="form-select">
+                                <option>Tous</option>
+                                <option>7 derniers jours</option>
+                                <option>30 derniers jours</option>
+                                <option>3 derniers mois</option>
+                                <option>Cette année</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Date de début</label>
+                            <input type="date" class="form-input" value="2024-01-01">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Date de fin</label>
+                            <input type="date" class="form-input" value="2024-07-21">
+                        </div>
+                    </div>
+                    
+                    <div class="controls-actions">
+                        <div class="filters-timeline">
+                            <div class="filter-timeline active">
+                                <span>📋</span>
+                                <span>Tous (247)</span>
+                            </div>
+                            <div class="filter-timeline">
+                                <span>📝</span>
+                                <span>Prescriptions (189)</span>
+                            </div>
+                            <div class="filter-timeline">
+                                <span>👩‍⚕️</span>
+                                <span>Consultations (58)</span>
+                            </div>
+                            <div class="filter-timeline">
+                                <span>🔬</span>
+                                <span>Examens (23)</span>
+                            </div>
+                            <div class="filter-timeline">
+                                <span>🚨</span>
+                                <span>Urgences (3)</span>
+                            </div>
+                        </div>
+                        
+                        <div class="export-buttons">
+                            <button class="btn btn-outline btn-small" onclick="exportHistory('pdf')">
+                                <span>📄</span>
+                                Export PDF
+                            </button>
+                            <button class="btn btn-outline btn-small" onclick="exportHistory('excel')">
+                                <span>📊</span>
+                                Export Excel
+                            </button>
+                            <button class="btn btn-primary btn-small" onclick="printHistory()">
+                                <span>🖨️</span>
+                                Imprimer
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Timeline -->
+                <div class="timeline-container">
+                    <h3 style="margin-bottom: var(--spacing-lg); color: var(--dark-gray);">Timeline médicale</h3>
+                    
+                    <div class="timeline">
+                        <!-- Prescription récente -->
+                        <div class="timeline-item">
+                            <div class="timeline-marker prescription">📝</div>
+                            <div class="timeline-content">
+                                <div class="timeline-header">
+                                    <div>
+                                        <div class="timeline-title">Prescription antibiotique</div>
+                                        <div class="timeline-meta">Patient: Marie Dupont • Dr. Médecin</div>
+                                    </div>
+                                    <div class="timeline-date">21/07/2024 14:32</div>
+                                </div>
+                                
+                                <div class="timeline-description">
+                                    Prescription d'antibiotique pour infection respiratoire haute avec optimisation IA
+                                    <span class="optimization-badge">Optimisé IA</span>
+                                </div>
+                                
+                                <div class="timeline-details">
+                                    <div class="prescription-details">
+                                        <div class="prescription-item">
+                                            <div>
+                                                <div class="medication-name">Azithromycine 250mg</div>
+                                                <div class="medication-dosage">1 cp/jour pendant 3 jours</div>
+                                            </div>
+                                            <span class="badge badge-success">Validé</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="timeline-actions">
+                                    <button class="action-btn-small">👁️ Voir détails</button>
+                                    <button class="action-btn-small">📄 PDF</button>
+                                    <button class="action-btn-small">🔄 Renouveler</button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Consultation -->
+                        <div class="timeline-item">
+                            <div class="timeline-marker consultation">👩‍⚕️</div>
+                            <div class="timeline-content consultation">
+                                <div class="timeline-header">
+                                    <div>
+                                        <div class="timeline-title">Consultation de suivi</div>
+                                        <div class="timeline-meta">Patient: Pierre Martin • Dr. Médecin</div>
+                                    </div>
+                                    <div class="timeline-date">18/07/2024 10:15</div>
+                                </div>
+                                
+                                <div class="timeline-description">
+                                    Suivi diabète type 2 - Contrôle glycémique et ajustement thérapeutique
+                                </div>
+                                
+                                <div class="timeline-details">
+                                    <p><strong>Motif:</strong> Contrôle trimestriel diabète</p>
+                                    <p><strong>HbA1c:</strong> 6.8% (amélioration -0.4%)</p>
+                                    <p><strong>Poids:</strong> 78kg (-2kg)</p>
+                                    <p><strong>TA:</strong> 135/85 mmHg</p>
+                                </div>
+                                
+                                <div class="timeline-actions">
+                                    <button class="action-btn-small">📋 Compte-rendu</button>
+                                    <button class="action-btn-small">📊 Évolution</button>
+                                    <button class="action-btn-small">📅 Prochain RDV</button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Examen -->
+                        <div class="timeline-item">
+                            <div class="timeline-marker exam">🔬</div>
+                            <div class="timeline-content exam">
+                                <div class="timeline-header">
+                                    <div>
+                                        <div class="timeline-title">Résultats biologiques</div>
+                                        <div class="timeline-meta">Patient: Sophie Bernard • Laboratoire Central</div>
+                                    </div>
+                                    <div class="timeline-date">15/07/2024 08:30</div>
+                                </div>
+                                
+                                <div class="timeline-description">
+                                    Bilan lipidique de contrôle sous statine
+                                </div>
+                                
+                                <div class="timeline-details">
+                                    <p><strong>Cholestérol total:</strong> 1.85 g/L (↓ -0.3)</p>
+                                    <p><strong>LDL:</strong> 1.12 g/L (↓ -0.4)</p>
+                                    <p><strong>HDL:</strong> 0.58 g/L (stable)</p>
+                                    <p><strong>Triglycérides:</strong> 0.95 g/L (↓ -0.2)</p>
+                                </div>
+                                
+                                <div class="timeline-actions">
+                                    <button class="action-btn-small">📊 Résultats complets</button>
+                                    <button class="action-btn-small">📈 Évolution</button>
+                                    <button class="action-btn-small">💬 Interpréter</button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Prescription antérieure -->
+                        <div class="timeline-item">
+                            <div class="timeline-marker prescription">📝</div>
+                            <div class="timeline-content">
+                                <div class="timeline-header">
+                                    <div>
+                                        <div class="timeline-title">Prescription antihypertenseur</div>
+                                        <div class="timeline-meta">Patient: Pierre Martin • Dr. Médecin</div>
+                                    </div>
+                                    <div class="timeline-date">10/07/2024 16:45</div>
+                                </div>
+                                
+                                <div class="timeline-description">
+                                    Initiation traitement antihypertenseur suite à HTA découverte
+                                </div>
+                                
+                                <div class="timeline-details">
+                                    <div class="prescription-details">
+                                        <div class="prescription-item">
+                                            <div>
+                                                <div class="medication-name">Lisinopril 10mg</div>
+                                                <div class="medication-dosage">1 cp/jour le matin</div>
+                                            </div>
+                                            <span class="badge badge-primary">En cours</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="timeline-actions">
+                                    <button class="action-btn-small">👁️ Voir détails</button>
+                                    <button class="action-btn-small">📊 Efficacité</button>
+                                    <button class="action-btn-small">⚠️ Interactions</button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Urgence -->
+                        <div class="timeline-item">
+                            <div class="timeline-marker emergency">🚨</div>
+                            <div class="timeline-content emergency">
+                                <div class="timeline-header">
+                                    <div>
+                                        <div class="timeline-title">Passage aux urgences</div>
+                                        <div class="timeline-meta">Patient: Marie Dupont • CHU Service Urgences</div>
+                                    </div>
+                                    <div class="timeline-date">05/07/2024 22:15</div>
+                                </div>
+                                
+                                <div class="timeline-description">
+                                    Douleurs thoraciques - ECG et troponines normaux - Diagnostic: anxiété
+                                </div>
+                                
+                                <div class="timeline-details">
+                                    <p><strong>Motif:</strong> Douleurs thoraciques</p>
+                                    <p><strong>Diagnostic:</strong> Crise d'angoisse</p>
+                                    <p><strong>Traitement:</strong> Anxiolytique ponctuel</p>
+                                    <p><strong>Sortie:</strong> Retour domicile</p>
+                                </div>
+                                
+                                <div class="timeline-actions">
+                                    <button class="action-btn-small">🏥 Compte-rendu</button>
+                                    <button class="action-btn-small">📋 Suivi</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Documents médicaux -->
+                <div class="documents-section">
+                    <h3 style="margin-bottom: var(--spacing-lg); color: var(--dark-gray);">Documents médicaux</h3>
+                    
+                    <div class="documents-grid">
+                        <div class="upload-zone" onclick="uploadDocument()">
+                            <div class="upload-icon">📤</div>
+                            <div style="font-weight: 600; margin-bottom: var(--spacing-xs);">Téléverser un document</div>
+                            <div style="font-size: var(--font-size-small); color: var(--text-gray);">
+                                Glissez-déposez ou cliquez pour sélectionner
+                            </div>
+                        </div>
+                        
+                        <div class="document-card" onclick="viewDocument('ecg')">
+                            <div class="document-icon">📈</div>
+                            <div class="document-name">ECG du 05/07/2024</div>
+                            <div class="document-meta">PDF • 245 KB • Urgences</div>
+                        </div>
+                        
+                        <div class="document-card" onclick="viewDocument('radio')">
+                            <div class="document-icon">🩻</div>
+                            <div class="document-name">Radio thorax</div>
+                            <div class="document-meta">DICOM • 2.1 MB • 28/06/2024</div>
+                        </div>
+                        
+                        <div class="document-card" onclick="viewDocument('bilan')">
+                            <div class="document-icon">🔬</div>
+                            <div class="document-name">Bilan sanguin complet</div>
+                            <div class="document-meta">PDF • 156 KB • 15/07/2024</div>
+                        </div>
+                        
+                        <div class="document-card" onclick="viewDocument('ordonnance')">
+                            <div class="document-icon">📝</div>
+                            <div class="document-name">Ordonnance 21/07/2024</div>
+                            <div class="document-meta">PDF • 89 KB • Signée</div>
+                        </div>
+                        
+                        <div class="document-card" onclick="viewDocument('courrier')">
+                            <div class="document-icon">✉️</div>
+                            <div class="document-name">Courrier spécialiste</div>
+                            <div class="document-meta">PDF • 123 KB • 12/07/2024</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <!-- Overlay mobile -->
+    <div class="mobile-overlay"></div>
+    
+    <script src="../js/main.js"></script>
+    <script>
+        // Scripts spécifiques à l'historique
+        function exportHistory(format) {
+            OrdoMed.toast.show(`Export ${format.toUpperCase()} en cours...`, 'info');
+            
+            setTimeout(() => {
+                OrdoMed.toast.show(`Historique exporté en ${format.toUpperCase()}`, 'success');
+            }, 2000);
+        }
+        
+        function printHistory() {
+            OrdoMed.toast.show('Préparation de l\'impression...', 'info');
+            
+            setTimeout(() => {
+                window.print();
+            }, 1000);
+        }
+        
+        function uploadDocument() {
+            // Simulation d'upload de document
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.pdf,.jpg,.png,.dicom';
+            input.onchange = function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    OrdoMed.toast.show(`Document "${file.name}" téléversé avec succès`, 'success');
+                }
+            };
+            input.click();
+        }
+        
+        function viewDocument(docType) {
+            OrdoMed.toast.show(`Ouverture du document ${docType}...`, 'info');
+            // Ici on pourrait ouvrir le document dans une modal ou un nouvel onglet
+        }
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            // Gestion des filtres timeline
+            const timelineFilters = document.querySelectorAll('.filter-timeline');
+            timelineFilters.forEach(filter => {
+                filter.addEventListener('click', function() {
+                    timelineFilters.forEach(f => f.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    const filterText = this.textContent.trim();
+                    OrdoMed.toast.show(`Filtre appliqué: ${filterText}`, 'info');
+                });
+            });
+            
+            // Gestion des actions timeline
+            const timelineActions = document.querySelectorAll('.action-btn-small');
+            timelineActions.forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    
+                    const action = this.textContent.trim();
+                    OrdoMed.toast.show(`Action: ${action}`, 'info');
+                });
+            });
+            
+            // Animation d'apparition des éléments timeline
+            const timelineItems = document.querySelectorAll('.timeline-item');
+            timelineItems.forEach((item, index) => {
+                item.style.opacity = '0';
+                item.style.transform = 'translateX(-20px)';
+                item.style.transition = 'all 0.3s ease';
+                
+                setTimeout(() => {
+                    item.style.opacity = '1';
+                    item.style.transform = 'translateX(0)';
+                }, index * 100);
+            });
+            
+            // Gestion des documents
+            const documentCards = document.querySelectorAll('.document-card');
+            documentCards.forEach(card => {
+                card.addEventListener('mouseenter', function() {
+                    this.style.transform = 'scale(1.02)';
+                });
+                
+                card.addEventListener('mouseleave', function() {
+                    this.style.transform = 'scale(1)';
+                });
+            });
+        });
+    </script>
+</body>
+</html>
+

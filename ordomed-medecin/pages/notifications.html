@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notifications - OrdoMed</title>
+    <link rel="stylesheet" href="../css/variables.css">
+    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <link rel="stylesheet" href="../css/layout.css">
+    <style>
+        /* Styles spécifiques aux notifications */
+        .notifications-header {
+            background: var(--pure-white);
+            border-radius: var(--border-radius);
+            padding: var(--spacing-lg);
+            box-shadow: var(--shadow-small);
+            margin-bottom: var(--spacing-xl);
+        }
+        
+        .notifications-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: var(--spacing-md);
+            flex-wrap: wrap;
+        }
+        
+        .notification-filters {
+            display: flex;
+            gap: var(--spacing-sm);
+            flex-wrap: wrap;
+        }
+        
+        .filter-notification {
+            padding: var(--spacing-xs) var(--spacing-sm);
+            background: var(--light-gray);
+            border: 1px solid var(--border-gray);
+            border-radius: var(--border-radius-small);
+            font-size: var(--font-size-small);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-xs);
+        }
+        
+        .filter-notification.active {
+            background: var(--primary-blue);
+            color: var(--pure-white);
+            border-color: var(--primary-blue);
+        }
+        
+        .notification-actions {
+            display: flex;
+            gap: var(--spacing-sm);
+        }
+        
+        .notifications-list {
+            display: grid;
+            gap: var(--spacing-md);
+        }
+        
+        .notification-item {
+            background: var(--pure-white);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-small);
+            overflow: hidden;
+            transition: all var(--transition-fast);
+            border-left: 4px solid var(--border-gray);
+        }
+        
+        .notification-item:hover {
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-medium);
+        }
+        
+        .notification-item.unread {
+            border-left-color: var(--primary-blue);
+            background: rgba(0, 82, 204, 0.02);
+        }
+        
+        .notification-item.critical {
+            border-left-color: var(--soft-red);
+            background: rgba(231, 76, 60, 0.02);
+        }
+        
+        .notification-item.warning {
+            border-left-color: var(--warning);
+            background: rgba(243, 156, 18, 0.02);
+        }
+        
+        .notification-item.success {
+            border-left-color: var(--mint-green);
+            background: rgba(26, 188, 156, 0.02);
+        }
+        
+        .notification-content {
+            padding: var(--spacing-lg);
+        }
+        
+        .notification-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: var(--spacing-sm);
+        }
+        
+        .notification-meta {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+        }
+        
+        .notification-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+        
+        .notification-icon.critical {
+            background: rgba(231, 76, 60, 0.1);
+            color: var(--soft-red);
+        }
+        
+        .notification-icon.warning {
+            background: rgba(243, 156, 18, 0.1);
+            color: var(--warning);
+        }
+        
+        .notification-icon.info {
+            background: rgba(0, 82, 204, 0.1);
+            color: var(--primary-blue);
+        }
+        
+        .notification-icon.success {
+            background: rgba(26, 188, 156, 0.1);
+            color: var(--mint-green);
+        }
+        
+        .notification-info {
+            flex: 1;
+        }
+        
+        .notification-title {
+            font-weight: 600;
+            color: var(--dark-gray);
+            margin-bottom: var(--spacing-xs);
+        }
+        
+        .notification-category {
+            font-size: var(--font-size-small);
+            color: var(--text-gray);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .notification-time {
+            font-size: var(--font-size-small);
+            color: var(--text-gray);
+            white-space: nowrap;
+        }
+        
+        .notification-description {
+            color: var(--text-gray);
+            line-height: 1.6;
+            margin-bottom: var(--spacing-md);
+        }
+        
+        .notification-patient {
+            background: var(--light-gray);
+            border-radius: var(--border-radius-small);
+            padding: var(--spacing-sm);
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            margin-bottom: var(--spacing-md);
+        }
+        
+        .patient-avatar-notification {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--primary-blue);
+            color: var(--pure-white);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: var(--font-size-small);
+            font-weight: 600;
+        }
+        
+        .notification-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: var(--spacing-md);
+        }
+        
+        .notification-priority {
+            padding: var(--spacing-xs) var(--spacing-sm);
+            border-radius: var(--border-radius-small);
+            font-size: 10px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .priority-critical {
+            background: rgba(231, 76, 60, 0.1);
+            color: var(--soft-red);
+        }
+        
+        .priority-high {
+            background: rgba(243, 156, 18, 0.1);
+            color: var(--warning);
+        }
+        
+        .priority-medium {
+            background: rgba(0, 82, 204, 0.1);
+            color: var(--primary-blue);
+        }
+        
+        .priority-low {
+            background: rgba(26, 188, 156, 0.1);
+            color: var(--mint-green);
+        }
+        
+        .notification-item-actions {
+            display: flex;
+            gap: var(--spacing-xs);
+        }
+        
+        .action-notification {
+            padding: var(--spacing-xs) var(--spacing-sm);
+            font-size: var(--font-size-small);
+            border-radius: var(--border-radius-small);
+            border: 1px solid var(--border-gray);
+            background: var(--pure-white);
+            color: var(--text-gray);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+        
+        .action-notification:hover {
+            background: var(--primary-blue);
+            color: var(--pure-white);
+            border-color: var(--primary-blue);
+        }
+        
+        .unread-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--primary-blue);
+            position: absolute;
+            top: var(--spacing-sm);
+            right: var(--spacing-sm);
+        }
+        
+        .notification-item {
+            position: relative;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: var(--spacing-xxl);
+            color: var(--text-gray);
+        }
+        
+        .empty-icon {
+            font-size: 64px;
+            margin-bottom: var(--spacing-lg);
+            opacity: 0.5;
+        }
+        
+        .settings-panel {
+            background: var(--pure-white);
+            border-radius: var(--border-radius);
+            padding: var(--spacing-lg);
+            box-shadow: var(--shadow-small);
+            margin-bottom: var(--spacing-xl);
+        }
+        
+        .settings-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: var(--spacing-lg);
+        }
+        
+        .setting-group {
+            border: 1px solid var(--border-gray);
+            border-radius: var(--border-radius);
+            padding: var(--spacing-md);
+        }
+        
+        .setting-title {
+            font-weight: 600;
+            color: var(--dark-gray);
+            margin-bottom: var(--spacing-sm);
+        }
+        
+        .setting-option {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: var(--spacing-xs) 0;
+            border-bottom: 1px solid var(--border-gray);
+        }
+        
+        .setting-option:last-child {
+            border-bottom: none;
+        }
+        
+        .toggle-switch {
+            position: relative;
+            width: 44px;
+            height: 24px;
+            background: var(--border-gray);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: background var(--transition-fast);
+        }
+        
+        .toggle-switch.active {
+            background: var(--mint-green);
+        }
+        
+        .toggle-switch::after {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 20px;
+            height: 20px;
+            background: var(--pure-white);
+            border-radius: 50%;
+            transition: transform var(--transition-fast);
+        }
+        
+        .toggle-switch.active::after {
+            transform: translateX(20px);
+        }
+        
+        @media (max-width: 768px) {
+            .notifications-controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .notification-filters {
+                justify-content: center;
+            }
+            
+            .notification-actions {
+                justify-content: center;
+            }
+            
+            .notification-header {
+                flex-direction: column;
+                gap: var(--spacing-sm);
+            }
+            
+            .notification-footer {
+                flex-direction: column;
+                align-items: stretch;
+                gap: var(--spacing-sm);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-layout">
+        <!-- Sidebar -->
+        <nav class="sidebar">
+            <div class="sidebar-header">
+                <h2 class="logo">
+                    <div class="logo-icon">🏥</div>
+                    <span class="logo-text">OrdoMed</span>
+                </h2>
+            </div>
+            
+            <div class="sidebar-nav">
+                <div class="nav-section">
+                    <div class="nav-section-title">Principal</div>
+                    <a href="dashboard.html" class="nav-item">
+                        <span class="nav-item-icon">📊</span>
+                        <span class="nav-item-text">Tableau de bord</span>
+                    </a>
+                    <a href="patients.html" class="nav-item">
+                        <span class="nav-item-icon">👥</span>
+                        <span class="nav-item-text">Patients</span>
+                    </a>
+                    <a href="prescriptions.html" class="nav-item">
+                        <span class="nav-item-icon">📝</span>
+                        <span class="nav-item-text">Prescriptions</span>
+                    </a>
+                </div>
+                
+                <div class="nav-section">
+                    <div class="nav-section-title">Outils IA</div>
+                    <a href="recommendations.html" class="nav-item">
+                        <span class="nav-item-icon">🤖</span>
+                        <span class="nav-item-text">Recommandations</span>
+                    </a>
+                    <a href="interactions.html" class="nav-item">
+                        <span class="nav-item-icon">⚠️</span>
+                        <span class="nav-item-text">Interactions</span>
+                    </a>
+                </div>
+                
+                <div class="nav-section">
+                    <div class="nav-section-title">Historique</div>
+                    <a href="history.html" class="nav-item">
+                        <span class="nav-item-icon">📚</span>
+                        <span class="nav-item-text">Historique médical</span>
+                    </a>
+                    <a href="notifications.html" class="nav-item active">
+                        <span class="nav-item-icon">🔔</span>
+                        <span class="nav-item-text">Notifications</span>
+                    </a>
+                </div>
+                
+                <div class="nav-section">
+                    <div class="nav-section-title">Paramètres</div>
+                    <a href="settings.html" class="nav-item">
+                        <span class="nav-item-icon">⚙️</span>
+                        <span class="nav-item-text">Paramètres</span>
+                    </a>
+                    <a href="admin.html" class="nav-item">
+                        <span class="nav-item-icon">🛡️</span>
+                        <span class="nav-item-text">Administration</span>
+                    </a>
+                </div>
+            </div>
+        </nav>
+        
+        <!-- Contenu principal -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="header">
+                <div class="header-left">
+                    <button class="mobile-menu-toggle" onclick="OrdoMed.sidebar.toggle()">☰</button>
+                    <h1 class="header-title">Centre de notifications</h1>
+                </div>
+                
+                <div class="header-right">
+                    <div class="header-search">
+                        <input type="text" placeholder="Rechercher une notification...">
+                        <span class="header-search-icon">🔍</span>
+                    </div>
+                    
+                    <div class="header-notifications" onclick="window.location.href='notifications.html'">
+                        <span style="font-size: 20px;">🔔</span>
+                        <span class="notification-badge">3</span>
+                    </div>
+                    
+                    <div class="user-menu">
+                        <div class="user-avatar" onclick="window.location.href='settings.html'">
+                            DM
+                        </div>
+                    </div>
+                </div>
+            </header>
+            
+            <!-- Contenu de la page -->
+            <div class="page-content">
+                <!-- En-tête et contrôles -->
+                <div class="notifications-header">
+                    <div class="notifications-controls">
+                        <div class="notification-filters">
+                            <div class="filter-notification active">
+                                <span>📋</span>
+                                <span>Toutes (12)</span>
+                            </div>
+                            <div class="filter-notification">
+                                <span>🚨</span>
+                                <span>Critiques (3)</span>
+                            </div>
+                            <div class="filter-notification">
+                                <span>⚠️</span>
+                                <span>Alertes (4)</span>
+                            </div>
+                            <div class="filter-notification">
+                                <span>ℹ️</span>
+                                <span>Informations (5)</span>
+                            </div>
+                            <div class="filter-notification">
+                                <span>✉️</span>
+                                <span>Non lues (7)</span>
+                            </div>
+                        </div>
+                        
+                        <div class="notification-actions">
+                            <button class="btn btn-outline btn-small" onclick="markAllAsRead()">
+                                <span>✅</span>
+                                Tout marquer lu
+                            </button>
+                            <button class="btn btn-ghost btn-small" onclick="clearAll()">
+                                <span>🗑️</span>
+                                Tout effacer
+                            </button>
+                            <button class="btn btn-primary btn-small" onclick="toggleSettings()">
+                                <span>⚙️</span>
+                                Paramètres
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Paramètres de notifications (masqué par défaut) -->
+                <div class="settings-panel" id="notificationSettings" style="display: none;">
+                    <h3 style="margin-bottom: var(--spacing-lg); color: var(--dark-gray);">Paramètres de notifications</h3>
+                    
+                    <div class="settings-grid">
+                        <div class="setting-group">
+                            <div class="setting-title">Alertes médicales</div>
+                            <div class="setting-option">
+                                <span>Interactions médicamenteuses</span>
+                                <div class="toggle-switch active" onclick="toggleSetting(this)"></div>
+                            </div>
+                            <div class="setting-option">
+                                <span>Allergies patients</span>
+                                <div class="toggle-switch active" onclick="toggleSetting(this)"></div>
+                            </div>
+                            <div class="setting-option">
+                                <span>Contre-indications</span>
+                                <div class="toggle-switch active" onclick="toggleSetting(this)"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="setting-group">
+                            <div class="setting-title">Recommandations IA</div>
+                            <div class="setting-option">
+                                <span>Optimisations posologie</span>
+                                <div class="toggle-switch active" onclick="toggleSetting(this)"></div>
+                            </div>
+                            <div class="setting-option">
+                                <span>Alternatives thérapeutiques</span>
+                                <div class="toggle-switch" onclick="toggleSetting(this)"></div>
+                            </div>
+                            <div class="setting-option">
+                                <span>Rappels de suivi</span>
+                                <div class="toggle-switch active" onclick="toggleSetting(this)"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="setting-group">
+                            <div class="setting-title">Notifications système</div>
+                            <div class="setting-option">
+                                <span>Mises à jour</span>
+                                <div class="toggle-switch active" onclick="toggleSetting(this)"></div>
+                            </div>
+                            <div class="setting-option">
+                                <span>Maintenance</span>
+                                <div class="toggle-switch" onclick="toggleSetting(this)"></div>
+                            </div>
+                            <div class="setting-option">
+                                <span>Rapports hebdomadaires</span>
+                                <div class="toggle-switch active" onclick="toggleSetting(this)"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Liste des notifications -->
+                <div class="notifications-list">
+                    <!-- Notification critique -->
+                    <div class="notification-item critical unread">
+                        <div class="unread-indicator"></div>
+                        <div class="notification-content">
+                            <div class="notification-header">
+                                <div class="notification-meta">
+                                    <div class="notification-icon critical">🚨</div>
+                                    <div class="notification-info">
+                                        <div class="notification-title">Interaction médicamenteuse critique</div>
+                                        <div class="notification-category">Sécurité médicamenteuse</div>
+                                    </div>
+                                </div>
+                                <div class="notification-time">Il y a 5 min</div>
+                            </div>
+                            
+                            <div class="notification-description">
+                                Une interaction majeure a été détectée entre la Warfarine et l'Aspirine pour le patient Pierre Martin. 
+                                Risque hémorragique significativement augmenté (+340%).
+                            </div>
+                            
+                            <div class="notification-patient">
+                                <div class="patient-avatar-notification">PM</div>
+                                <span><strong>Pierre Martin</strong> • 62 ans • Anticoagulé</span>
+                            </div>
+                            
+                            <div class="notification-footer">
+                                <div class="notification-priority priority-critical">Critique</div>
+                                <div class="notification-item-actions">
+                                    <button class="action-notification" onclick="viewDetails('interaction-1')">Voir détails</button>
+                                    <button class="action-notification" onclick="takeAction('interaction-1')">Agir</button>
+                                    <button class="action-notification" onclick="markAsRead(this)">Marquer lu</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Notification d'alerte -->
+                    <div class="notification-item warning unread">
+                        <div class="unread-indicator"></div>
+                        <div class="notification-content">
+                            <div class="notification-header">
+                                <div class="notification-meta">
+                                    <div class="notification-icon warning">⚠️</div>
+                                    <div class="notification-info">
+                                        <div class="notification-title">Allergie détectée</div>
+                                        <div class="notification-category">Alerte patient</div>
+                                    </div>
+                                </div>
+                                <div class="notification-time">Il y a 15 min</div>
+                            </div>
+                            
+                            <div class="notification-description">
+                                Tentative de prescription d'Amoxicilline pour un patient allergique à la pénicilline. 
+                                Prescription bloquée automatiquement.
+                            </div>
+                            
+                            <div class="notification-patient">
+                                <div class="patient-avatar-notification">MD</div>
+                                <span><strong>Marie Dupont</strong> • 45 ans • Allergie: Pénicilline</span>
+                            </div>
+                            
+                            <div class="notification-footer">
+                                <div class="notification-priority priority-high">Haute</div>
+                                <div class="notification-item-actions">
+                                    <button class="action-notification" onclick="viewAlternatives('allergy-1')">Alternatives</button>
+                                    <button class="action-notification" onclick="markAsRead(this)">Marquer lu</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Notification IA -->
+                    <div class="notification-item info unread">
+                        <div class="unread-indicator"></div>
+                        <div class="notification-content">
+                            <div class="notification-header">
+                                <div class="notification-meta">
+                                    <div class="notification-icon info">🤖</div>
+                                    <div class="notification-info">
+                                        <div class="notification-title">Nouvelle recommandation IA</div>
+                                        <div class="notification-category">Intelligence artificielle</div>
+                                    </div>
+                                </div>
+                                <div class="notification-time">Il y a 32 min</div>
+                            </div>
+                            
+                            <div class="notification-description">
+                                L'IA recommande une réduction de 25% de la posologie de Metformine pour Pierre Martin 
+                                basée sur l'amélioration de ses paramètres glycémiques.
+                            </div>
+                            
+                            <div class="notification-patient">
+                                <div class="patient-avatar-notification">PM</div>
+                                <span><strong>Pierre Martin</strong> • HbA1c: 6.8% (↓0.4)</span>
+                            </div>
+                            
+                            <div class="notification-footer">
+                                <div class="notification-priority priority-medium">Moyenne</div>
+                                <div class="notification-item-actions">
+                                    <button class="action-notification" onclick="viewRecommendation('ai-1')">Voir recommandation</button>
+                                    <button class="action-notification" onclick="acceptRecommendation('ai-1')">Accepter</button>
+                                    <button class="action-notification" onclick="markAsRead(this)">Marquer lu</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Notification de suivi -->
+                    <div class="notification-item success">
+                        <div class="notification-content">
+                            <div class="notification-header">
+                                <div class="notification-meta">
+                                    <div class="notification-icon success">✅</div>
+                                    <div class="notification-info">
+                                        <div class="notification-title">Prescription validée avec succès</div>
+                                        <div class="notification-category">Confirmation</div>
+                                    </div>
+                                </div>
+                                <div class="notification-time">Il y a 1h</div>
+                            </div>
+                            
+                            <div class="notification-description">
+                                La prescription d'Azithromycine pour Marie Dupont a été validée et transmise à la pharmacie. 
+                                Optimisation IA appliquée avec succès.
+                            </div>
+                            
+                            <div class="notification-patient">
+                                <div class="patient-avatar-notification">MD</div>
+                                <span><strong>Marie Dupont</strong> • Prescription #2024-0721-001</span>
+                            </div>
+                            
+                            <div class="notification-footer">
+                                <div class="notification-priority priority-low">Basse</div>
+                                <div class="notification-item-actions">
+                                    <button class="action-notification" onclick="viewPrescription('presc-1')">Voir prescription</button>
+                                    <button class="action-notification" onclick="markAsRead(this)">Marquer lu</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Notification de rappel -->
+                    <div class="notification-item info">
+                        <div class="notification-content">
+                            <div class="notification-header">
+                                <div class="notification-meta">
+                                    <div class="notification-icon info">📅</div>
+                                    <div class="notification-info">
+                                        <div class="notification-title">Rappel de suivi patient</div>
+                                        <div class="notification-category">Suivi thérapeutique</div>
+                                    </div>
+                                </div>
+                                <div class="notification-time">Il y a 2h</div>
+                            </div>
+                            
+                            <div class="notification-description">
+                                Un contrôle biologique est recommandé pour Sophie Bernard après 6 semaines de traitement par Atorvastatine.
+                            </div>
+                            
+                            <div class="notification-patient">
+                                <div class="patient-avatar-notification">SB</div>
+                                <span><strong>Sophie Bernard</strong> • Atorvastatine 20mg depuis 4 semaines</span>
+                            </div>
+                            
+                            <div class="notification-footer">
+                                <div class="notification-priority priority-medium">Moyenne</div>
+                                <div class="notification-item-actions">
+                                    <button class="action-notification" onclick="scheduleFollowUp('followup-1')">Programmer</button>
+                                    <button class="action-notification" onclick="markAsRead(this)">Marquer lu</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <!-- Overlay mobile -->
+    <div class="mobile-overlay"></div>
+    
+    <script src="../js/main.js"></script>
+    <script>
+        // Scripts spécifiques aux notifications
+        function toggleSettings() {
+            const settings = document.getElementById('notificationSettings');
+            if (settings.style.display === 'none') {
+                settings.style.display = 'block';
+                OrdoMed.toast.show('Paramètres de notifications ouverts', 'info');
+            } else {
+                settings.style.display = 'none';
+            }
+        }
+        
+        function toggleSetting(toggle) {
+            toggle.classList.toggle('active');
+            const isActive = toggle.classList.contains('active');
+            const setting = toggle.parentElement.querySelector('span').textContent;
+            
+            OrdoMed.toast.show(`${setting}: ${isActive ? 'Activé' : 'Désactivé'}`, 'info');
+        }
+        
+        function markAsRead(button) {
+            const notification = button.closest('.notification-item');
+            notification.classList.remove('unread');
+            const indicator = notification.querySelector('.unread-indicator');
+            if (indicator) {
+                indicator.remove();
+            }
+            
+            OrdoMed.toast.show('Notification marquée comme lue', 'success');
+        }
+        
+        function markAllAsRead() {
+            const unreadNotifications = document.querySelectorAll('.notification-item.unread');
+            unreadNotifications.forEach(notification => {
+                notification.classList.remove('unread');
+                const indicator = notification.querySelector('.unread-indicator');
+                if (indicator) {
+                    indicator.remove();
+                }
+            });
+            
+            OrdoMed.toast.show(`${unreadNotifications.length} notifications marquées comme lues`, 'success');
+        }
+        
+        function clearAll() {
+            if (confirm('Êtes-vous sûr de vouloir effacer toutes les notifications ?')) {
+                const notifications = document.querySelector('.notifications-list');
+                notifications.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">🔔</div>
+                        <h3>Aucune notification</h3>
+                        <p>Toutes vos notifications ont été effacées.</p>
+                    </div>
+                `;
+                
+                OrdoMed.toast.show('Toutes les notifications ont été effacées', 'success');
+            }
+        }
+        
+        function viewDetails(id) {
+            OrdoMed.toast.show(`Affichage des détails: ${id}`, 'info');
+        }
+        
+        function takeAction(id) {
+            OrdoMed.toast.show(`Action prise pour: ${id}`, 'success');
+        }
+        
+        function viewAlternatives(id) {
+            OrdoMed.toast.show('Affichage des alternatives thérapeutiques', 'info');
+        }
+        
+        function viewRecommendation(id) {
+            window.location.href = 'recommendations.html';
+        }
+        
+        function acceptRecommendation(id) {
+            OrdoMed.toast.show('Recommandation IA acceptée', 'success');
+        }
+        
+        function viewPrescription(id) {
+            OrdoMed.toast.show('Ouverture de la prescription', 'info');
+        }
+        
+        function scheduleFollowUp(id) {
+            OrdoMed.toast.show('Suivi programmé avec succès', 'success');
+        }
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            // Gestion des filtres
+            const filters = document.querySelectorAll('.filter-notification');
+            filters.forEach(filter => {
+                filter.addEventListener('click', function() {
+                    filters.forEach(f => f.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    const filterText = this.textContent.trim();
+                    OrdoMed.toast.show(`Filtre appliqué: ${filterText}`, 'info');
+                });
+            });
+            
+            // Animation d'apparition des notifications
+            const notifications = document.querySelectorAll('.notification-item');
+            notifications.forEach((notification, index) => {
+                notification.style.opacity = '0';
+                notification.style.transform = 'translateY(20px)';
+                notification.style.transition = 'all 0.3s ease';
+                
+                setTimeout(() => {
+                    notification.style.opacity = '1';
+                    notification.style.transform = 'translateY(0)';
+                }, index * 100);
+            });
+            
+            // Mise à jour automatique du badge de notifications
+            function updateNotificationBadge() {
+                const unreadCount = document.querySelectorAll('.notification-item.unread').length;
+                const badge = document.querySelector('.notification-badge');
+                if (badge) {
+                    badge.textContent = unreadCount;
+                    if (unreadCount === 0) {
+                        badge.style.display = 'none';
+                    } else {
+                        badge.style.display = 'flex';
+                    }
+                }
+            }
+            
+            // Observer pour détecter les changements de statut des notifications
+            const observer = new MutationObserver(updateNotificationBadge);
+            observer.observe(document.querySelector('.notifications-list'), {
+                childList: true,
+                subtree: true,
+                attributes: true,
+                attributeFilter: ['class']
+            });
+        });
+    </script>
+</body>
+</html>
+

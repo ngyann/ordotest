@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assistant de prescription - OrdoMed</title>
+    <link rel="stylesheet" href="../css/variables.css">
+    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <link rel="stylesheet" href="../css/layout.css">
+    <style>
+        /* Styles spécifiques à l'assistant de prescription */
+        .prescription-layout {
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            gap: var(--spacing-lg);
+        }
+        
+        .prescription-form {
+            background: var(--pure-white);
+            border-radius: var(--border-radius);
+            padding: var(--spacing-lg);
+            box-shadow: var(--shadow-small);
+        }
+        
+        .patient-selector {
+            background: var(--light-gray);
+            border-radius: var(--border-radius);
+            padding: var(--spacing-md);
+            margin-bottom: var(--spacing-lg);
+        }
+        
+        .selected-patient {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-md);
+            background: var(--pure-white);
+            border-radius: var(--border-radius-small);
+            padding: var(--spacing-md);
+            border: 2px solid var(--mint-green);
+        }
+        
+        .patient-avatar-large {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-blue), var(--mint-green));
+            color: var(--pure-white);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            font-weight: 600;
+        }
+        
+        .patient-info-detailed {
+            flex: 1;
+        }
+        
+        .patient-name-large {
+            font-size: var(--font-size-h4);
+            font-weight: 600;
+            color: var(--dark-gray);
+            margin-bottom: var(--spacing-xs);
+        }
+        
+        .patient-meta {
+            font-size: var(--font-size-small);
+            color: var(--text-gray);
+            display: flex;
+            gap: var(--spacing-md);
+        }
+        
+        .change-patient-btn {
+            padding: var(--spacing-xs) var(--spacing-sm);
+            background: var(--primary-blue);
+            color: var(--pure-white);
+            border: none;
+            border-radius: var(--border-radius-small);
+            cursor: pointer;
+            font-size: var(--font-size-small);
+        }
+        
+        .prescription-section {
+            margin-bottom: var(--spacing-xl);
+        }
+        
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-md);
+            padding-bottom: var(--spacing-sm);
+            border-bottom: 2px solid var(--border-gray);
+        }
+        
+        .section-title {
+            font-size: var(--font-size-h3);
+            font-weight: 600;
+            color: var(--dark-gray);
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+        }
+        
+        .medicament-item {
+            background: var(--light-gray);
+            border-radius: var(--border-radius);
+            padding: var(--spacing-md);
+            margin-bottom: var(--spacing-md);
+            border: 2px solid transparent;
+            transition: all var(--transition-fast);
+        }
+        
+        .medicament-item:hover {
+            border-color: var(--primary-blue);
+        }
+        
+        .medicament-header {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            margin-bottom: var(--spacing-sm);
+        }
+        
+        .medicament-number {
+            background: var(--primary-blue);
+            color: var(--pure-white);
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: var(--font-size-small);
+            font-weight: 600;
+            margin-right: var(--spacing-sm);
+        }
+        
+        .medicament-fields {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr;
+            gap: var(--spacing-md);
+            margin-bottom: var(--spacing-sm);
+        }
+        
+        .autocomplete-wrapper {
+            position: relative;
+        }
+        
+        .autocomplete-dropdown {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: var(--pure-white);
+            border: 1px solid var(--border-gray);
+            border-top: none;
+            border-radius: 0 0 var(--border-radius-small) var(--border-radius-small);
+            box-shadow: var(--shadow-medium);
+            z-index: 1000;
+            display: none;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        
+        .autocomplete-option {
+            padding: var(--spacing-sm) var(--spacing-md);
+            cursor: pointer;
+            transition: background-color var(--transition-fast);
+        }
+        
+        .autocomplete-option:hover {
+            background: var(--light-gray);
+        }
+        
+        .medicament-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .interaction-warning {
+            background: rgba(231, 76, 60, 0.1);
+            color: var(--soft-red);
+            padding: var(--spacing-xs) var(--spacing-sm);
+            border-radius: var(--border-radius-small);
+            font-size: var(--font-size-small);
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-xs);
+        }
+        
+        .ai-assistant {
+            background: var(--pure-white);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-small);
+            position: sticky;
+            top: var(--spacing-lg);
+        }
+        
+        .ai-header {
+            background: linear-gradient(135deg, var(--mint-green), #16a085);
+            color: var(--pure-white);
+            padding: var(--spacing-md);
+            border-radius: var(--border-radius) var(--border-radius) 0 0;
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+        }
+        
+        .ai-content {
+            padding: var(--spacing-md);
+        }
+        
+        .ai-suggestion {
+            background: var(--light-gray);
+            border-radius: var(--border-radius-small);
+            padding: var(--spacing-sm);
+            margin-bottom: var(--spacing-sm);
+            border-left: 3px solid var(--mint-green);
+        }
+        
+        .ai-suggestion:last-child {
+            margin-bottom: 0;
+        }
+        
+        .suggestion-type {
+            font-size: var(--font-size-small);
+            font-weight: 600;
+            color: var(--mint-green);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: var(--spacing-xs);
+        }
+        
+        .suggestion-text {
+            font-size: var(--font-size-small);
+            color: var(--dark-gray);
+            margin-bottom: var(--spacing-xs);
+        }
+        
+        .suggestion-confidence {
+            font-size: 10px;
+            color: var(--text-gray);
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-xs);
+        }
+        
+        .confidence-bar {
+            width: 50px;
+            height: 4px;
+            background: var(--border-gray);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+        
+        .confidence-fill {
+            height: 100%;
+            background: var(--mint-green);
+            transition: width var(--transition-fast);
+        }
+        
+        .interaction-alerts {
+            margin-bottom: var(--spacing-md);
+        }
+        
+        .alert-item {
+            background: rgba(231, 76, 60, 0.1);
+            border: 1px solid rgba(231, 76, 60, 0.3);
+            border-radius: var(--border-radius-small);
+            padding: var(--spacing-sm);
+            margin-bottom: var(--spacing-xs);
+            display: flex;
+            align-items: flex-start;
+            gap: var(--spacing-xs);
+        }
+        
+        .alert-icon {
+            color: var(--soft-red);
+            font-size: 16px;
+            margin-top: 2px;
+        }
+        
+        .alert-content {
+            flex: 1;
+        }
+        
+        .alert-title {
+            font-weight: 500;
+            color: var(--soft-red);
+            font-size: var(--font-size-small);
+            margin-bottom: var(--spacing-xs);
+        }
+        
+        .alert-description {
+            font-size: 12px;
+            color: var(--text-gray);
+        }
+        
+        .prescription-actions {
+            background: var(--light-gray);
+            border-radius: var(--border-radius);
+            padding: var(--spacing-lg);
+            margin-top: var(--spacing-xl);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: var(--spacing-md);
+        }
+        
+        .actions-left {
+            display: flex;
+            gap: var(--spacing-sm);
+        }
+        
+        .actions-right {
+            display: flex;
+            gap: var(--spacing-sm);
+        }
+        
+        .signature-section {
+            background: var(--pure-white);
+            border: 2px dashed var(--border-gray);
+            border-radius: var(--border-radius);
+            padding: var(--spacing-lg);
+            text-align: center;
+            margin: var(--spacing-md) 0;
+        }
+        
+        .signature-placeholder {
+            color: var(--text-gray);
+            font-style: italic;
+            margin-bottom: var(--spacing-sm);
+        }
+        
+        @media (max-width: 1024px) {
+            .prescription-layout {
+                grid-template-columns: 1fr;
+            }
+            
+            .ai-assistant {
+                position: static;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .medicament-fields {
+                grid-template-columns: 1fr;
+            }
+            
+            .prescription-actions {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .actions-left,
+            .actions-right {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-layout">
+        <!-- Sidebar -->
+        <nav class="sidebar">
+            <div class="sidebar-header">
+                <h2 class="logo">
+                    <div class="logo-icon">🏥</div>
+                    <span class="logo-text">OrdoMed</span>
+                </h2>
+            </div>
+            
+            <div class="sidebar-nav">
+                <div class="nav-section">
+                    <div class="nav-section-title">Principal</div>
+                    <a href="dashboard.html" class="nav-item">
+                        <span class="nav-item-icon">📊</span>
+                        <span class="nav-item-text">Tableau de bord</span>
+                    </a>
+                    <a href="patients.html" class="nav-item">
+                        <span class="nav-item-icon">👥</span>
+                        <span class="nav-item-text">Patients</span>
+                    </a>
+                    <a href="prescriptions.html" class="nav-item active">
+                        <span class="nav-item-icon">📝</span>
+                        <span class="nav-item-text">Prescriptions</span>
+                    </a>
+                </div>
+                
+                <div class="nav-section">
+                    <div class="nav-section-title">Outils IA</div>
+                    <a href="recommendations.html" class="nav-item">
+                        <span class="nav-item-icon">🤖</span>
+                        <span class="nav-item-text">Recommandations</span>
+                    </a>
+                    <a href="interactions.html" class="nav-item">
+                        <span class="nav-item-icon">⚠️</span>
+                        <span class="nav-item-text">Interactions</span>
+                    </a>
+                </div>
+                
+                <div class="nav-section">
+                    <div class="nav-section-title">Historique</div>
+                    <a href="history.html" class="nav-item">
+                        <span class="nav-item-icon">📚</span>
+                        <span class="nav-item-text">Historique médical</span>
+                    </a>
+                    <a href="notifications.html" class="nav-item">
+                        <span class="nav-item-icon">🔔</span>
+                        <span class="nav-item-text">Notifications</span>
+                    </a>
+                </div>
+                
+                <div class="nav-section">
+                    <div class="nav-section-title">Paramètres</div>
+                    <a href="settings.html" class="nav-item">
+                        <span class="nav-item-icon">⚙️</span>
+                        <span class="nav-item-text">Paramètres</span>
+                    </a>
+                    <a href="admin.html" class="nav-item">
+                        <span class="nav-item-icon">🛡️</span>
+                        <span class="nav-item-text">Administration</span>
+                    </a>
+                </div>
+            </div>
+        </nav>
+        
+        <!-- Contenu principal -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="header">
+                <div class="header-left">
+                    <button class="mobile-menu-toggle" onclick="OrdoMed.sidebar.toggle()">☰</button>
+                    <h1 class="header-title">Assistant de prescription</h1>
+                </div>
+                
+                <div class="header-right">
+                    <div class="header-search">
+                        <input type="text" placeholder="Rechercher un médicament...">
+                        <span class="header-search-icon">🔍</span>
+                    </div>
+                    
+                    <div class="header-notifications" onclick="window.location.href='notifications.html'">
+                        <span style="font-size: 20px;">🔔</span>
+                        <span class="notification-badge">3</span>
+                    </div>
+                    
+                    <div class="user-menu">
+                        <div class="user-avatar" onclick="window.location.href='settings.html'">
+                            DM
+                        </div>
+                    </div>
+                </div>
+            </header>
+            
+            <!-- Contenu de la page -->
+            <div class="page-content">
+                <div class="prescription-layout">
+                    <!-- Formulaire de prescription -->
+                    <div class="prescription-form">
+                        <!-- Sélection du patient -->
+                        <div class="patient-selector">
+                            <h3 style="margin-bottom: var(--spacing-md); color: var(--dark-gray);">Patient sélectionné</h3>
+                            <div class="selected-patient">
+                                <div class="patient-avatar-large">MD</div>
+                                <div class="patient-info-detailed">
+                                    <div class="patient-name-large">Marie Dupont</div>
+                                    <div class="patient-meta">
+                                        <span>45 ans, F</span>
+                                        <span>Groupe sanguin: A+</span>
+                                        <span>Allergies: Pénicilline</span>
+                                    </div>
+                                </div>
+                                <button class="change-patient-btn" onclick="OrdoMed.modal.open('selectPatientModal')">
+                                    Changer
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Médicaments -->
+                        <div class="prescription-section">
+                            <div class="section-header">
+                                <h3 class="section-title">
+                                    <span>💊</span>
+                                    Médicaments prescrits
+                                </h3>
+                                <button class="btn btn-outline btn-small" onclick="PageUtils.prescriptions.addMedicament()">
+                                    <span>➕</span>
+                                    Ajouter
+                                </button>
+                            </div>
+                            
+                            <div id="medicaments-list">
+                                <div class="medicament-item">
+                                    <div class="medicament-header">
+                                        <div style="display: flex; align-items: center;">
+                                            <div class="medicament-number">1</div>
+                                            <span style="font-weight: 500;">Médicament principal</span>
+                                        </div>
+                                    </div>
+                                    <div class="medicament-fields">
+                                        <div class="form-group">
+                                            <label class="form-label">Médicament</label>
+                                            <input type="text" class="form-input medicament-input" placeholder="Nom du médicament" value="Amoxicilline 1g">
+                                        </div>
+                                        <div class="form-group">
+                                            <label class="form-label">Posologie</label>
+                                            <input type="text" class="form-input" placeholder="Ex: 1 cp x 3/jour" value="1 cp x 3/jour">
+                                        </div>
+                                        <div class="form-group">
+                                            <label class="form-label">Durée</label>
+                                            <input type="text" class="form-input" placeholder="Ex: 7 jours" value="7 jours">
+                                        </div>
+                                    </div>
+                                    <div class="medicament-actions">
+                                        <div class="interaction-warning">
+                                            <span>⚠️</span>
+                                            <span>Attention: Allergie pénicilline détectée</span>
+                                        </div>
+                                        <button class="btn btn-danger btn-small" onclick="this.parentElement.parentElement.remove()">
+                                            Supprimer
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Instructions -->
+                        <div class="prescription-section">
+                            <div class="section-header">
+                                <h3 class="section-title">
+                                    <span>📋</span>
+                                    Instructions pour le patient
+                                </h3>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label">Conseils et recommandations</label>
+                                <textarea class="form-textarea" rows="4" placeholder="Instructions spéciales, conseils d'administration, précautions...">Prendre les médicaments au cours des repas pour éviter les troubles gastriques. Bien respecter les horaires de prise.</textarea>
+                            </div>
+                        </div>
+                        
+                        <!-- Signature numérique -->
+                        <div class="prescription-section">
+                            <div class="section-header">
+                                <h3 class="section-title">
+                                    <span>✍️</span>
+                                    Signature numérique
+                                </h3>
+                            </div>
+                            
+                            <div class="signature-section">
+                                <div class="signature-placeholder">
+                                    Cliquez pour signer numériquement cette prescription
+                                </div>
+                                <button class="btn btn-primary" onclick="signPrescription()">
+                                    <span>🔐</span>
+                                    Signer avec certificat médical
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Actions -->
+                        <div class="prescription-actions">
+                            <div class="actions-left">
+                                <button class="btn btn-ghost">
+                                    <span>💾</span>
+                                    Sauvegarder brouillon
+                                </button>
+                                <button class="btn btn-outline" onclick="previewPrescription()">
+                                    <span>👁️</span>
+                                    Aperçu
+                                </button>
+                            </div>
+                            <div class="actions-right">
+                                <button class="btn btn-success" onclick="validatePrescription()">
+                                    <span>✅</span>
+                                    Valider la prescription
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Assistant IA -->
+                    <div class="ai-assistant">
+                        <div class="ai-header">
+                            <span style="font-size: 24px;">🤖</span>
+                            <h3 style="margin: 0;">Assistant IA</h3>
+                        </div>
+                        
+                        <div class="ai-content">
+                            <!-- Alertes d'interaction -->
+                            <div class="interaction-alerts">
+                                <h4 style="margin-bottom: var(--spacing-sm); color: var(--dark-gray); font-size: var(--font-size-base);">
+                                    🚨 Alertes critiques
+                                </h4>
+                                
+                                <div class="alert-item">
+                                    <div class="alert-icon">⚠️</div>
+                                    <div class="alert-content">
+                                        <div class="alert-title">Allergie détectée</div>
+                                        <div class="alert-description">
+                                            Le patient est allergique à la pénicilline. Amoxicilline contre-indiquée.
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Suggestions IA -->
+                            <h4 style="margin-bottom: var(--spacing-sm); color: var(--dark-gray); font-size: var(--font-size-base);">
+                                💡 Suggestions intelligentes
+                            </h4>
+                            
+                            <div class="ai-suggestion">
+                                <div class="suggestion-type">Alternative recommandée</div>
+                                <div class="suggestion-text">
+                                    Remplacer Amoxicilline par Azithromycine 250mg (1 cp/jour pendant 3 jours)
+                                </div>
+                                <div class="suggestion-confidence">
+                                    <span>Fiabilité:</span>
+                                    <div class="confidence-bar">
+                                        <div class="confidence-fill" style="width: 95%;"></div>
+                                    </div>
+                                    <span>95%</span>
+                                </div>
+                            </div>
+                            
+                            <div class="ai-suggestion">
+                                <div class="suggestion-type">Optimisation posologie</div>
+                                <div class="suggestion-text">
+                                    Basé sur l'âge et le poids du patient, une posologie réduite pourrait être suffisante
+                                </div>
+                                <div class="suggestion-confidence">
+                                    <span>Fiabilité:</span>
+                                    <div class="confidence-bar">
+                                        <div class="confidence-fill" style="width: 78%;"></div>
+                                    </div>
+                                    <span>78%</span>
+                                </div>
+                            </div>
+                            
+                            <div class="ai-suggestion">
+                                <div class="suggestion-type">Suivi recommandé</div>
+                                <div class="suggestion-text">
+                                    Programmer un contrôle dans 5 jours pour évaluer l'efficacité du traitement
+                                </div>
+                                <div class="suggestion-confidence">
+                                    <span>Fiabilité:</span>
+                                    <div class="confidence-bar">
+                                        <div class="confidence-fill" style="width: 85%;"></div>
+                                    </div>
+                                    <span>85%</span>
+                                </div>
+                            </div>
+                            
+                            <!-- Actions rapides -->
+                            <div style="margin-top: var(--spacing-md); padding-top: var(--spacing-md); border-top: 1px solid var(--border-gray);">
+                                <button class="btn btn-outline btn-small" style="width: 100%; margin-bottom: var(--spacing-xs);" onclick="PageUtils.prescriptions.checkInteractions()">
+                                    <span>🔍</span>
+                                    Vérifier les interactions
+                                </button>
+                                <button class="btn btn-ghost btn-small" style="width: 100%;" onclick="getAIRecommendations()">
+                                    <span>🎯</span>
+                                    Obtenir plus de suggestions
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <!-- Overlay mobile -->
+    <div class="mobile-overlay"></div>
+    
+    <!-- Modal de sélection de patient -->
+    <div class="modal-overlay" id="selectPatientModal">
+        <div class="modal" style="max-width: 600px;">
+            <div class="modal-header">
+                <h3 class="modal-title">Sélectionner un patient</h3>
+                <button class="modal-close" onclick="OrdoMed.modal.close('selectPatientModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <input type="text" class="form-input" placeholder="Rechercher un patient..." id="patientSearchModal">
+                </div>
+                
+                <div style="max-height: 300px; overflow-y: auto;">
+                    <div class="patient-card" style="margin-bottom: var(--spacing-sm); cursor: pointer;" onclick="selectPatient(1)">
+                        <div class="patient-header">
+                            <div class="patient-avatar">MD</div>
+                            <div class="patient-info">
+                                <div class="patient-name">Marie Dupont</div>
+                                <div class="patient-details">
+                                    <span>45 ans, F • A+ • Allergie: Pénicilline</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="patient-card" style="margin-bottom: var(--spacing-sm); cursor: pointer;" onclick="selectPatient(2)">
+                        <div class="patient-header">
+                            <div class="patient-avatar">PM</div>
+                            <div class="patient-info">
+                                <div class="patient-name">Pierre Martin</div>
+                                <div class="patient-details">
+                                    <span>62 ans, M • O- • Diabète</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal d'aperçu de prescription -->
+    <div class="modal-overlay" id="previewModal">
+        <div class="modal" style="max-width: 800px;">
+            <div class="modal-header">
+                <h3 class="modal-title">Aperçu de la prescription</h3>
+                <button class="modal-close" onclick="OrdoMed.modal.close('previewModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div style="background: var(--pure-white); padding: var(--spacing-lg); border: 1px solid var(--border-gray); border-radius: var(--border-radius);">
+                    <div style="text-align: center; margin-bottom: var(--spacing-lg); border-bottom: 2px solid var(--primary-blue); padding-bottom: var(--spacing-md);">
+                        <h2 style="color: var(--primary-blue); margin-bottom: var(--spacing-xs);">Dr. Médecin</h2>
+                        <p style="margin: 0; color: var(--text-gray);">Médecin généraliste • N° RPPS: 12345678901</p>
+                    </div>
+                    
+                    <div style="margin-bottom: var(--spacing-lg);">
+                        <h4 style="margin-bottom: var(--spacing-sm);">Patient:</h4>
+                        <p><strong>Marie Dupont</strong> • 45 ans • Née le 15/03/1979</p>
+                        <p>N° Sécurité Sociale: 2 79 03 75 123 456 78</p>
+                    </div>
+                    
+                    <div style="margin-bottom: var(--spacing-lg);">
+                        <h4 style="margin-bottom: var(--spacing-sm);">Prescription:</h4>
+                        <div style="background: var(--light-gray); padding: var(--spacing-md); border-radius: var(--border-radius-small); margin-bottom: var(--spacing-sm);">
+                            <p><strong>Azithromycine 250mg</strong></p>
+                            <p>Posologie: 1 comprimé par jour</p>
+                            <p>Durée: 3 jours</p>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-bottom: var(--spacing-lg);">
+                        <h4 style="margin-bottom: var(--spacing-sm);">Instructions:</h4>
+                        <p style="font-style: italic;">Prendre le médicament au cours des repas pour éviter les troubles gastriques.</p>
+                    </div>
+                    
+                    <div style="text-align: right; margin-top: var(--spacing-xl);">
+                        <p>Date: 21/07/2024</p>
+                        <p style="margin-top: var(--spacing-md);"><strong>Signature numérique validée ✓</strong></p>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-ghost" onclick="OrdoMed.modal.close('previewModal')">Fermer</button>
+                <button class="btn btn-primary" onclick="printPrescription()">
+                    <span>🖨️</span>
+                    Imprimer
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <script src="../js/main.js"></script>
+    <script>
+        // Scripts spécifiques à l'assistant de prescription
+        function selectPatient(patientId) {
+            OrdoMed.toast.show(`Patient sélectionné: ID ${patientId}`, 'success');
+            OrdoMed.modal.close('selectPatientModal');
+        }
+        
+        function signPrescription() {
+            OrdoMed.toast.show('Signature numérique en cours...', 'info');
+            
+            setTimeout(() => {
+                OrdoMed.toast.show('Prescription signée avec succès', 'success');
+                document.querySelector('.signature-placeholder').innerHTML = '✅ Prescription signée numériquement<br><small>Dr. Médecin • 21/07/2024 14:32</small>';
+                document.querySelector('.signature-section button').style.display = 'none';
+            }, 2000);
+        }
+        
+        function previewPrescription() {
+            OrdoMed.modal.open('previewModal');
+        }
+        
+        function validatePrescription() {
+            // Vérifier si la prescription est signée
+            const signatureText = document.querySelector('.signature-placeholder').innerHTML;
+            if (!signatureText.includes('signée')) {
+                OrdoMed.toast.show('Veuillez signer la prescription avant de la valider', 'warning');
+                return;
+            }
+            
+            OrdoMed.toast.show('Prescription validée et envoyée', 'success');
+            
+            // Simulation de redirection vers l'historique
+            setTimeout(() => {
+                window.location.href = 'history.html';
+            }, 2000);
+        }
+        
+        function printPrescription() {
+            OrdoMed.toast.show('Impression en cours...', 'info');
+            // Ici on pourrait implémenter la logique d'impression
+        }
+        
+        function getAIRecommendations() {
+            OrdoMed.toast.show('Analyse IA en cours...', 'info');
+            
+            setTimeout(() => {
+                OrdoMed.toast.show('Nouvelles recommandations disponibles', 'success');
+                // Ici on pourrait ajouter de nouvelles suggestions
+            }, 1500);
+        }
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialisation de l'autocomplétion pour les médicaments existants
+            const medicamentInputs = document.querySelectorAll('.medicament-input');
+            medicamentInputs.forEach(input => {
+                OrdoMed.autocomplete.init(input, OrdoMed.data.medicaments);
+            });
+            
+            // Recherche de patients dans la modal
+            const patientSearchModal = document.getElementById('patientSearchModal');
+            if (patientSearchModal) {
+                patientSearchModal.addEventListener('input', function() {
+                    const query = this.value.toLowerCase();
+                    if (query.length > 1) {
+                        // Simulation de recherche
+                        console.log('Recherche patient:', query);
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>
+
